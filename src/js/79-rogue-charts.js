@@ -13,7 +13,7 @@ export function formatRoundPreparation(row) {
   const upgrades = prep.upgrades.map(item => `${t(`upgrade.${item.key}.name`, {}, UPGRADES[item.key].name)} +${item.count} (Lv.${item.level})`).join(', ') || tx('none');
   const ability = prep.ability ? `${abilityName(prep.ability)}${prep.abilityLevel ? ` (Lv.${prep.abilityLevel})` : ''}` : row.round === 1 ? t('history.start') : tx('skipped');
   const removed = prep.removedAbility ? `\n${t('history.reduced', { name: abilityName(prep.removedAbility), before: prep.removedAbilityLevel + 1, after: prep.removedAbilityLevel ? `Lv.${prep.removedAbilityLevel}` : getI18n().locale === 'en' ? 'removed' : t('ability.remove') })}` : '';
-  const selections = prep.superPicks ? Object.entries(prep.superPicks).map(([id, count]) => `${abilityName(id)} +${count}`).join(', ') || tx('skipped') : ability;
+  const selections = prep.superPicks ? Object.entries(prep.superPicks).map(([id, count]) => `${abilityName(id)} ${count > 0 ? '+' : ''}${count}`).join(', ') || tx('skipped') : ability;
   return `${t('history.upgrades', { items: upgrades })}\n${t('history.ability', { items: selections })}${removed}`;
 }
 

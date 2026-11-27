@@ -360,11 +360,61 @@ try {
   });
   assert.equal(await walletPage.locator('.rogue-ability:visible').count(), 30);
   for(let i=0;i<4;i++) await walletPage.locator('[data-ability="oversized"]').click();
+  await walletPage.locator('[data-ability="oversized"]').click({ button: 'right' });
+  assert.equal(await walletPage.evaluate(() => window.__qaRogue.world.player.projectileSizeMultiplier), 8);
+  assert.match(await walletPage.locator('[data-ability="oversized"] .rogue-ability-status').innerText(), /Lv\.3 → 4/);
+  assert.equal(await walletPage.locator('#rogue-recalibration').isVisible(), false);
+  // Every number is committed during the input handler, before the preview timer runs.
+  const burst = await walletPage.evaluate(() => {
+    const game = window.__qaRogue, card = game.abilityCards.find(card => card.dataset.ability === 'ricochet');
+    clearTimeout(game.previewTimer);
+    let previews = 0;
+    const original = game.renderAbilities.bind(game);
+    game.renderAbilities = (ended, options) => { if (options?.previews !== false) previews++; return original(ended, options); };
+    card.focus();
+    const start = performance.now();
+    for (let index = 1; index <= 30; index++) {
+      card.click();
+      if (!card.querySelector('.rogue-ability-status').textContent.includes(`Lv.${index} →`)) throw Error('Delayed level display');
+      if (game.world.player.wallBounces !== index) throw Error('Delayed applied stats');
+    }
+    for (let index = 0; index < 31; index++) card.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }));
+    return { remaining: game.world.player.wallBounces, previews, focused: document.activeElement === card, milliseconds: performance.now() - start };
+  });
+  assert.equal(burst.remaining, 0); assert.equal(burst.previews, 0); assert.equal(burst.focused, true);
+  console.log(`Super input burst: 61 synchronous inputs in ${Math.round(burst.milliseconds)} ms; no per-input preview rebuilds.`);
+  await walletPage.waitForTimeout(150);
+  assert.match(await walletPage.locator('[data-ability="oversized"] .rogue-ability-changes').innerText(), /800%.*1600%/s);
+  await walletPage.locator('[data-upgrade="spread"]').click();
+  assert.equal(await walletPage.evaluate(() => window.__qaRogue.world.player.spreadMultiplier), .95);
+  assert.match(await walletPage.locator('[data-upgrade="spread"] .rogue-price').innerText(), /7 pts · Lv\.1/);
   for(let i=0;i<2;i++) await walletPage.locator('[data-ability="shield"]').click();
   await walletPage.locator('[data-ability="dividends"]').click();
   assert.equal(await walletPage.evaluate(() => window.__qaRogue.state.points === Infinity), true);
   await walletPage.locator('[data-upgrade="damage"]').click();
+  await walletPage.waitForTimeout(150);
   await walletPage.screenshot({path: '.qa/roguelite-super-all-abilities.png'});
+  for (const locale of ['ko', 'zh', 'ja', 'ru', 'en']) {
+    const layout = await walletPage.evaluate(locale => {
+      window.__qaLanguage.setLocale(locale);
+      const shop = document.getElementById('rogue-shop').getBoundingClientRect();
+      const buttons = [...document.querySelectorAll('#rogue-upgrades button')];
+      return {
+        names: buttons.map(button => button.querySelector('strong').textContent),
+        summary: document.getElementById('rogue-summary').textContent,
+        contained: buttons.every(button => {
+          const box = button.getBoundingClientRect(), price = button.querySelector('.rogue-price').getBoundingClientRect();
+          return box.bottom <= shop.bottom && price.bottom <= box.bottom && button.scrollHeight <= button.clientHeight + 1;
+        }),
+      };
+    }, locale);
+    assert.equal(layout.names.length, 6); assert.equal(layout.contained, true, `${locale} shop overflow`);
+    assert.doesNotMatch(layout.summary, /\?/); assert.doesNotMatch(layout.names[5], /\?/);
+    if (locale === 'ko') {
+      assert.equal(layout.names[5], '탄퍼짐 감소');
+      await walletPage.screenshot({ path: '.qa/roguelite-super-korean-accuracy.png' });
+    }
+  }
   await walletPage.evaluate(() => { const game=window.__qaRogue; game.state.round=16; game.renderPanel(); });
   await walletPage.locator('#rogue-extract').click();
   assert.match(await walletPage.locator('#rogue-title').innerText(), /Extracted after Round 15/);
@@ -374,14 +424,25 @@ try {
   await walletPage.locator('[data-scenario="roguelite"]').click();
   await walletPage.evaluate(() => {
     const game=window.__qaRogue; cancelAnimationFrame(game.animationFrameId);
+    game.state.points = 2345;
+    for (let death = 1; death <= 2; death++) {
+      game.world.damageTank(game.world.player, 100000);
+      if (game.world.player.hp !== game.world.player.maxHP || game.state.lives !== 3 - death || game.state.phase !== 'combat') throw Error('Instant revival failed');
+      if (game.state.points !== 2345) throw Error('Revival deducted spendable run points');
+    }
+    game.renderHUD();
+    if (!game.el('lives').textContent.includes('Victory points 25%')) throw Error('Missing combat revival penalty');
     game.state.tick(40,game.world.player.hp); game.beginRoundTransition(); game.advanceRoundTransition(1.5);
     game.state.round=16; game.state.points=2345; game.renderPanel();
   });
+  assert.match(await walletPage.locator('#rogue-panel-lives').innerText(), /Lives 1\/3.*Victory points 25%/s);
+  assert.match(await walletPage.locator('#rogue-panel-lives').innerText(), /run points stay unchanged/);
+  await walletPage.screenshot({ path: '.qa/roguelite-two-revivals.png' });
   await walletPage.locator('#rogue-extract').click();
-  assert.match(await walletPage.locator('#rogue-summary').innerText(),/Victory points \+2,345/);
+  assert.match(await walletPage.locator('#rogue-summary').innerText(),/Victory points \+586/);
   await walletPage.screenshot({path: '.qa/roguelite-extraction-reward.png'});
   await walletPage.locator('#rogue-next').click();
-  assert.equal(await walletPage.locator('#victory-wallet').innerText(),'2,345');
+  assert.equal(await walletPage.locator('#victory-wallet').innerText(),'586');
   // A team defeat, Roguelite death, and early return all leave the wallet intact.
   await walletPage.locator('[data-scenario="siege"]').click();
   await walletPage.evaluate(() => {
@@ -391,14 +452,17 @@ try {
   await walletPage.locator('[data-scenario="roguelite"]').click();
   await walletPage.evaluate(() => {
     const game=window.__qaRogue; cancelAnimationFrame(game.animationFrameId);
-    game.state.points=9999; game.state.tick(1,0); game.beginRoundTransition(); game.advanceRoundTransition(1.5);
+    game.state.points=9999;
+    for (let death = 0; death < 3; death++) game.world.damageTank(game.world.player, 100000);
+    game.state.tick(1,game.world.player.hp); game.beginRoundTransition(); game.advanceRoundTransition(1.5);
+    if (game.state.lives !== 0 || game.state.revivesUsed !== 2 || game.state.phase !== 'lost') throw Error('Third death must end the run');
   });
   await walletPage.locator('#rogue-next').click();
   await walletPage.locator('[data-scenario="defense"]').click();
   await walletPage.evaluate(() => window.TankGame.returnToModeSelection());
-  assert.equal(await walletPage.locator('#victory-wallet').innerText(),'2,345');
+  assert.equal(await walletPage.locator('#victory-wallet').innerText(),'586');
   await walletPage.reload(); await walletPage.locator('#loading-screen.is-ready').waitFor();
-  assert.equal(await walletPage.locator('#victory-wallet').innerText(),'2,345');
+  assert.equal(await walletPage.locator('#victory-wallet').innerText(),'586');
   await walletPage.close();
   assert.deepEqual(errors, []); assert.deepEqual(externalRequests, []);
   console.log('Offline Edge check passed: five modes, rarity and Recalibration, optional picks, oversized ricochet, six normalized series and totals, 20/80 results layout, raw values and round preparation tooltips, legend toggles, keyboard scrolling, music stop, thirty-round victory and fresh reset.');

@@ -180,6 +180,7 @@ export function calculateRogueStats(levels, owned) {
     damageMultiplier: Math.max(0.2, 1 + levels.damage * 0.03 + (totals.damage ?? 0)),
     attackSpeedMultiplier: Math.max(0.25, 1 + levels.attackSpeed * 0.03 + (totals.attackSpeed ?? 0)),
     armor: levels.armor * ARMOR_PER_UPGRADE + (totals.armor ?? 0),
+    spreadMultiplier: Math.max(0, 1 - (levels.spread ?? 0) * 0.05),
     projectileSpeedMultiplier: Math.max(0.2, 1 + (totals.projectileSpeed ?? 0)) * shellSpeedMultiplier,
     projectileLifetimeMultiplier: 1 + (totals.projectileLifetime ?? 0),
     projectileSizeMultiplier,

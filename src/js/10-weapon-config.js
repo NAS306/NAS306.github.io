@@ -160,8 +160,9 @@ export function getModifiedWeaponProfile(profile, modifiers = {}) {
     fireRange: profile.fireRange * speed * lifetime,
     projectileLifetime: profile.projectileLifetime * lifetime,
     pelletCount: profile.pelletCount + extra,
-    volleySpreadRadians: extra > 0 && profile.pelletCount === 1
-      ? Math.PI / 12 : profile.volleySpreadRadians,
+    randomSpreadRadians: profile.randomSpreadRadians * (modifiers.spreadMultiplier ?? 1),
+    volleySpreadRadians: (extra > 0 && profile.pelletCount === 1
+      ? Math.PI / 12 : profile.volleySpreadRadians) * (modifiers.spreadMultiplier ?? 1),
     penetration: profile.penetration + (profile.explosion ? 0 : (modifiers.penetrationBonus ?? 0)),
     explosion: profile.explosion ? {
       ...profile.explosion,

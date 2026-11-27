@@ -9,12 +9,14 @@ import { EXTRACTION_ROUND } from './23-progression.js';
 export const ROUND_SECONDS = 30;
 export const ROUND_COUNT = 30;
 export const KILL_POINTS = 5;
+export const STARTING_LIVES = 3;
 export const UPGRADES = Object.freeze({
   heal: { name: 'Repair', description: 'Restore all HP' },
   speed: { name: 'Speed', description: '+3% of base speed' },
   damage: { name: 'Damage', description: '+3% of base damage' },
   attackSpeed: { name: 'Fire Rate', description: '+3% of base fire rate' },
   armor: { name: 'Armor', description: `−${ARMOR_PER_UPGRADE} damage per hit; minimum 1` },
+  spread: { name: 'Accuracy', description: '−5% of base shell spread; zero spread at Lv.20', maxLevel: 20 },
 });
 
 // Standard / Scatter / Heavy percentages. Each row sums to 100.
@@ -41,6 +43,8 @@ export class RogueState {
     this.points = superMode ? Infinity : 0;
     this.pointsEarned = 0;
     this.kills = 0;
+    this.lives = STARTING_LIVES;
+    this.revivesUsed = 0;
     this.abilities = [];
     this.abilityChoices = [];
     this.selectedAbility = null;
@@ -66,6 +70,16 @@ export class RogueState {
       removedAbilityLevel: this.removedAbility ? this.abilities.filter(id => id === this.removedAbility).length : 0 });
   }
   cost(key) { return Object.hasOwn(UPGRADES, key) ? 5 + this.levels[key] * 2 : Infinity; }
+  get victoryMultiplier() { return 0.5 ** this.revivesUsed; }
+  revive(player) {
+    if (this.phase !== 'combat' || player.hp > 0) return false;
+    if (this.lives <= 1) { this.lives = 0; return false; }
+    this.lives--;
+    this.revivesUsed++;
+    player.hp = player.maxHP;
+    if (player.runStats) player.runStats.healing += player.maxHP;
+    return true;
+  }
   applyStats(player) {
     const stats = calculateRogueStats(this.levels, this.abilities);
     if (this.isSuperMode) stats.pointsCap = Infinity;
@@ -75,7 +89,7 @@ export class RogueState {
   }
   chooseAbility(id, player) {
     if (this.phase !== 'shop' || this.diceRolled || this.pendingRemoval || !this.canChooseAbility(id)) return false;
-    this.abilitiesBeforeChoice = [...this.abilities];
+    this.abilitiesBeforeChoice = this.isSuperMode ? null : [...this.abilities];
     this.selectedAbility = id;
     if (ABILITIES[id].action === 'remove') { this.pendingRemoval = true; return true; }
     this.abilities.push(id);
@@ -96,17 +110,21 @@ export class RogueState {
     return true;
   }
   removeAbility(id, player) {
-    if (this.phase !== 'shop' || this.diceRolled || !this.pendingRemoval) return false;
+    if (this.phase !== 'shop' || this.diceRolled || (!this.pendingRemoval && !this.isSuperMode)) return false;
     const index = this.abilities.lastIndexOf(id);
     if (index < 0) return false;
     this.abilities.splice(index, 1);
+    if (this.isSuperMode) {
+      this.preparationPicks[id] = (this.preparationPicks[id] ?? 0) - 1;
+      if (!this.preparationPicks[id]) delete this.preparationPicks[id];
+    }
     this.pendingRemoval = false;
     this.removedAbility = id;
     this.applyStats(player);
     return true;
   }
   buy(key, player) {
-    if (this.phase !== 'shop' || this.diceRolled || !Object.hasOwn(UPGRADES, key) || this.points < this.cost(key)) return false;
+    if (this.phase !== 'shop' || this.diceRolled || !Object.hasOwn(UPGRADES, key) || this.points < this.cost(key) || this.levels[key] >= (UPGRADES[key].maxLevel ?? Infinity)) return false;
     if (key === 'heal' && player.hp >= player.maxHP) return false;
     this.points -= this.cost(key);
     this.levels[key]++;
@@ -141,7 +159,7 @@ export class RogueState {
   }
   tick(dt, hp) {
     if (this.phase !== 'combat') return;
-    if (hp <= 0) { this.phase = 'lost'; return; }
+    if (hp <= 0) { this.lives = 0; this.phase = 'lost'; return; }
     this.remaining = Math.max(0, this.remaining - dt);
     if (this.remaining > 1e-8) return;
     this.remaining = 0;

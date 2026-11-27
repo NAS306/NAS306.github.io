@@ -64,7 +64,7 @@
 
 ## 로그라이트 규칙
 
-- 총 30라운드, 라운드당 30초입니다. 1라운드는 체력 125·탄약 300으로 즉시 전투를 시작합니다. 2~30라운드 시작 전에는 업그레이드·선택 능력·적 강화 주사위가 있으며, 체력과 강화는 유지하고 탄약 200발을 보급합니다. 30라운드 생존 시 VICTORY, 사망 시 LOST입니다.
+- 총 30라운드, 라운드당 30초입니다. 1라운드는 체력 125·탄약 300으로 즉시 전투를 시작합니다. 2~30라운드 시작 전에는 업그레이드·선택 능력·적 강화 주사위가 있으며, 체력과 강화는 유지하고 탄약 200발을 보급합니다. 30라운드 생존 시 VICTORY입니다. 목숨은 처음을 포함해 총 3개이며, 앞선 두 번의 사망은 최대 체력으로 즉시 부활하고 세 번째 사망 시 LOST입니다. 일반 런 포인트는 유지하고 최종 승리 포인트만 부활당 절반(100% → 50% → 25%, 정수 내림)으로 줄어듭니다.
 - 준비 순서는 능력 선택(생략 가능) → 업그레이드/탄약 구매 → 다음 라운드 → 적 주사위 확인 → 전투입니다. 능력을 고르지 않아도 다음 라운드로 진행합니다. 주사위를 굴린 뒤에는 능력·재조정·구매를 잠급니다. 1.5초 종료 연출 중에는 전투 결과를 고정하고 추가 피해·포인트·회복을 발생시키지 않습니다. 최종 결과는 Mode Select를 누를 때까지 유지합니다. 승리·패배 모두 종료 판정 즉시 배경 음악을 멈추고, 중간 라운드 음악은 유지합니다.
 - 조작은 WASD/방향키 이동, 마우스 조준, 좌클릭 사격입니다. 플레이어는 일반포를 사용하고 Q 교체는 없습니다. 일반포는 피해 40, 재장전 0.2초, 탄속 750, 수명 1.5초입니다. 정사각형 경기장은 화면 폭과 같고 세로 카메라가 플레이어를 따라갑니다. 모바일 직접 조작은 제공하지 않습니다.
 - 적은 1라운드 6대부터 매 라운드 6대씩 증가해 30라운드에는 최대 180대입니다. 보충 간격은 0.3초에서 0.06초로 감소합니다. 적 체력은 `90 + 3 × (라운드 - 1)`, 팀전 대비 공격력 배율은 `0.5 × (1 + 0.02 × (라운드 - 1))`입니다. 이동속도·공격속도는 팀전 기본의 절반입니다. 첫 10라운드 무기 조합은 유지하고 이후에는 마지막 세 조합을 순환합니다. 실제 설정은 `40-rogue-balance.js`와 `42-rogue-state.js`가 담당합니다.
@@ -144,7 +144,7 @@
 
 - `src/js/23-progression.js`: shared victory wallet, versioned browser save (`tank-battle.progression.v1`), validated save reads, bounded settlement receipts, unlock rules and shared English progression guide. Combat item points and Roguelite run points remain separate from the wallet.
 - `src/js/82-progression-ui.js`: wallet status, save retry, per-mode permanent unlock and Super launch buttons; registered after the mode cards in `build.js`.
-- Normal team victories award 20 points per personal kill. Normal Roguelite victories bank remaining run points only. Extraction is available after clearing Round 15 (Round 16 preparation onward), before rolling enemy dice. Death or leaving grants no reward.
+- Normal team victories award 20 points per personal kill. Normal Roguelite victories bank remaining run points after the revival penalty, with no extra kill reward. Extraction is available after clearing Round 15 (Round 16 preparation onward), before rolling enemy dice. Exhausting all three lives or leaving grants no reward.
 - Each of five modes costs 100,000 shared points to unlock; unlock and launch are separate actions. Enter no longer launches Super Mode. All Super matches pay zero victory points.
 - Roguelite Super has infinite run points and all 30 ability cards in a scrollable preparation grid. Repeated picks are unrestricted by normal level limits, rarity, explosion prerequisites, or one-pick rule. Recalibration needs a target; stacked Pulse Shield remains one timed shield. Dice still locks preparation.
 - Saves are specific to this browser and site origin. Damaged or newer saves are protected from automatic overwrite. Failed reward saves remain in memory for retry; failed unlock saves do not spend points. Clearing browser/site data removes progression.
@@ -156,3 +156,19 @@
 Common has 11 abilities, Rare 10, and Legendary 9. Tier roll chances remain 60% / 30% / 10%, with four distinct offers and at most one normal-mode selection. Overcharged Shells, Piercing Rounds, Wide Blast, and Dense Ammunition moved to Common with smaller benefits and milder penalties; their descriptions and guide use the same ability data.
 
 Rarity colors are defined once in `src/styles/rogue.css`: Common white (`#fff`), Rare blue (`#429dff`), Legendary gold (`#ffcf70`). Borders, names, icons, rarity labels, owned badges and guide cells share these colors. Disabled/selected cards keep their rarity color; the written rarity labels remain available alongside color.
+
+
+### Roguelite preparation controls and accuracy
+
+- In Super Mode, left click an ability card for +1 level and right click for −1, down to zero. Dice still locks preparation; normal Recalibration rules remain unchanged. `42-rogue-state.js` applies the level change and recalculates benefits and penalties without healing.
+- `81-rogue-game.js` updates levels and stats synchronously, keeps focus on the clicked card, and coalesces ability previews after 80 ms without input. `78-rogue-ability-ui.js` reuses card icons and owned badges, and previews Super picks from the current levels.
+- The paid Accuracy upgrade removes 5% of base spread per purchase (20 levels maximum), using the existing 5 → 7 → 9… point prices. `41-rogue-abilities.js` computes the spread multiplier; `10-weapon-config.js` applies it to random spread and multi-shell volley spread, including explosive payloads. Other modes retain their default spread.
+- All five bundled languages include the new controls and shop option. Build with `node build.js`; validate with `npm run check` and `npm run test:browser`. Deploy only the generated `dist/app.html` (published as `index.html`); keep source modules and documentation in the repository for maintenance.
+
+
+### Roguelite lives and revival rewards
+
+- `42-rogue-state.js` owns three total lives and the number of revivals. `50-rogue-world.js` notifies the bound state at lethal damage, after recording actual HP lost. `81-rogue-game.js` binds this callback and displays lives plus the reward rule in combat and preparation/results.
+- The first two deaths restore current maximum HP immediately at the same position. Run points, upgrades, abilities, ammo, cooldowns and the round timer continue. Lives do not refill between rounds; a fresh run starts with three. Revival HP counts toward HP restored statistics.
+- `23-progression.js` applies 100%, 50%, or 25% only to final Roguelite victory settlement (including extraction), rounding down once. Spendable run points remain unchanged. A third death is defeat; Super Mode still pays zero. The multiplier is run-local and does not change the saved wallet format.
+- `tests/rogue-lives.test.js` and the offline browser check cover instant full-HP revival, exhausted lives, normal point preservation and reduced victory settlements.

@@ -39,7 +39,7 @@ export class RoguePlayerTank extends Tank {
     return true;
   }
   takeDamage(damage) {
-    if (!Number.isFinite(damage) || damage <= 0 || this.isShieldActive()) return;
+    if (this.hp <= 0 || !Number.isFinite(damage) || damage <= 0 || this.isShieldActive()) return;
     const before = Math.max(0, this.hp);
     // Negative armor is a survival tradeoff; team-mode damage rules stay intact.
     const incoming = damage + Math.max(0, -this.armor);
@@ -48,6 +48,7 @@ export class RoguePlayerTank extends Tank {
     const scaled = armored * (this.incomingDamageMultiplier ?? 1);
     super.takeDamage(scaled + Math.max(0, this.armor));
     this.runStats.damageTaken += before - Math.max(0, this.hp);
+    if (this.hp <= 0) this.onLethalDamage?.();
   }
   isShieldActive() {
     return !!this.pulseShield && this.combatElapsed >= 3 - 1e-9 && (this.combatElapsed + 1e-9) % 3 < 1;

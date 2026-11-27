@@ -591,6 +591,10 @@ body.rogue-mode #gameCanvas { cursor: crosshair; }
 .rogue-health.warning { --health-fill: #ffcb69; }
 .rogue-health.danger { --health-fill: #ff8383; }
 #rogue-panel-hp { margin-bottom: 10px; }
+.rogue-lives { max-width: 310px; font-size: 14px; line-height: 1.3; color: #c8ffe7; }
+.rogue-hud .rogue-lives-count { font-size: 16px; }
+.rogue-lives small { display: block; font-size: 12px; font-weight: 400; color: #a8bdd0; }
+#rogue-panel-lives { margin-bottom: 8px; }
 .rogue-eyebrow { display: block; color: #81d7ef; font-size: 13px; letter-spacing: .16em; font-weight: 700; }
 #rogue-time { font-size: 36px; color: #ffdc94; font-variant-numeric: tabular-nums; min-width: 4.5ch; text-align: center; transform: scale(var(--rogue-timer-scale, 1)); transform-origin: center; }
 #rogue-ammo { color: #c8ffe7; font-size: clamp(18px, 1.3vw, 24px); font-variant-numeric: tabular-nums; }
@@ -617,7 +621,7 @@ body.rogue-mode #gameCanvas { cursor: crosshair; }
 .rogue-layout {
   display: grid;
   grid-template-columns: minmax(310px, 1.1fr) minmax(0, 2.6fr) 92px;
-  grid-template-rows: minmax(0, 1fr) 172px;
+  grid-template-rows: minmax(0, 1fr) 190px;
   grid-template-areas: "stats abilities abilities" "stats upgrades next";
   gap: 8px;
   padding: 8px;
@@ -639,13 +643,13 @@ body.rogue-mode #gameCanvas { cursor: crosshair; }
 .rogue-owned-ability svg { flex-shrink: 0; width: 22px; height: 22px; color: #87dbef; }
 .rogue-owned-label { min-width: 0; line-height: 1.2; overflow-wrap: anywhere; }
 #rogue-shop { grid-area: upgrades; display: grid; grid-template-rows: auto minmax(0, 1fr); }
-#rogue-upgrades { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; min-height: 0; }
+#rogue-upgrades { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; min-height: 0; }
 #rogue-ui button { cursor: pointer; font: inherit; color: #e8f1fb; border: 1px solid #36546e; border-radius: 6px; background: #1b3045; padding: 8px 10px; }
 #rogue-ui button:focus-visible { outline: 2px solid #90e1ff; outline-offset: 1px; }
 #rogue-ui button:hover:not(:disabled) { background: #294861; }
 #rogue-ui button:disabled { opacity: .42; cursor: default; }
-#rogue-upgrades button { display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 4px; min-width: 0; min-height: 0; padding: 7px 4px; text-align: center; font-size: 18px; }
-#rogue-upgrades small { display: block; color: #b1c5d9; font-size: 14px; line-height: 1.25; margin-top: 4px; }
+#rogue-upgrades button { display: flex; flex-direction: column; justify-content: space-between; align-items: stretch; gap: 4px; min-width: 0; min-height: 0; padding: 7px 4px; text-align: center; font-size: 16px; overflow-wrap: anywhere; }
+#rogue-upgrades small { display: block; color: #b1c5d9; font-size: 13px; line-height: 1.2; margin-top: 3px; }
 .rogue-price { font-size: 15px; color: #ffdc94; }
 .rogue-ability-grid { grid-area: abilities; position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; min-width: 0; min-height: 0; }
 .rogue-ability-grid .rogue-ability h2 { font-size: 18px; }
@@ -1243,7 +1247,7 @@ var TankGame = (() => {
     returnToModeSelection: () => returnToModeSelection
   });
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\00-math.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\00-math.js
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
   }
@@ -1271,7 +1275,7 @@ var TankGame = (() => {
     return Math.atan2(finalPredictedY - shooter.y, finalPredictedX - shooter.x);
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\01-runtime.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\01-runtime.js
   function clampFrameDelta(deltaSeconds, maxDeltaSeconds = 0.25) {
     return clamp(Number.isFinite(deltaSeconds) ? deltaSeconds : 0, 0, maxDeltaSeconds);
   }
@@ -1288,7 +1292,7 @@ var TankGame = (() => {
     return dx * dx + dy * dy <= combinedRadius * combinedRadius;
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\02-mobile-support.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\02-mobile-support.js
   var MOBILE_UA_PATTERN = /Mobi|Android|iPhone|iPad|iPod|Windows Phone|webOS/i;
   var MOBILE_DRAG_TOLERANCE_PX = 12;
   function detectMobileDevice({
@@ -1312,7 +1316,7 @@ var TankGame = (() => {
     return visualTolerance / scale;
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\10-weapon-config.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\10-weapon-config.js
   var REQUIRED_POSITIVE_FIELDS = [
     "pelletCount",
     "damage",
@@ -1465,7 +1469,8 @@ var TankGame = (() => {
       fireRange: profile.fireRange * speed * lifetime,
       projectileLifetime: profile.projectileLifetime * lifetime,
       pelletCount: profile.pelletCount + extra,
-      volleySpreadRadians: extra > 0 && profile.pelletCount === 1 ? Math.PI / 12 : profile.volleySpreadRadians,
+      randomSpreadRadians: profile.randomSpreadRadians * (modifiers.spreadMultiplier ?? 1),
+      volleySpreadRadians: (extra > 0 && profile.pelletCount === 1 ? Math.PI / 12 : profile.volleySpreadRadians) * (modifiers.spreadMultiplier ?? 1),
       penetration: profile.penetration + (profile.explosion ? 0 : modifiers.penetrationBonus ?? 0),
       explosion: profile.explosion ? {
         ...profile.explosion,
@@ -1490,7 +1495,7 @@ var TankGame = (() => {
     );
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\data\levels.json
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\data\levels.json
   var levels_default = {
     maps: {
       frontline: {
@@ -1571,7 +1576,7 @@ var TankGame = (() => {
     }
   };
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\11-level-config.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\11-level-config.js
   var VALID_TEAMS = /* @__PURE__ */ new Set(["blue", "red"]);
   var VALID_MODES = /* @__PURE__ */ new Set(["frontline", "siege", "attrition"]);
   var VALID_OBJECTIVE_TYPES = /* @__PURE__ */ new Set(["stronghold", "base"]);
@@ -1708,7 +1713,7 @@ var TankGame = (() => {
     return structuredClone(levels_default);
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\12-game-flow.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\12-game-flow.js
   var modeSelectionHandler = null;
   function setModeSelectionHandler(handler) {
     modeSelectionHandler = handler;
@@ -1717,7 +1722,7 @@ var TankGame = (() => {
     modeSelectionHandler?.();
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\14-game-pause.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\14-game-pause.js
   var tokens = /* @__PURE__ */ new Set();
   var listeners = /* @__PURE__ */ new Set();
   var isGamePaused = () => tokens.size > 0;
@@ -1738,7 +1743,7 @@ var TankGame = (() => {
     };
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\20-rogue-ammo.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\20-rogue-ammo.js
   var STARTING_AMMO = 300;
   var ROUND_AMMO_SUPPLY = 200;
   var EXPLOSIVE_AMMO_COST = 10;
@@ -1765,7 +1770,7 @@ var TankGame = (() => {
     };
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\21-rogue-dice.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\21-rogue-dice.js
   var ENEMY_DICE_MIN_BONUS = 20;
   var ENEMY_DICE_MAX_BONUS = 60;
   var ENEMY_DICE_FACES = Object.freeze([
@@ -1822,7 +1827,7 @@ var TankGame = (() => {
     }
   };
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\22-rogue-stats.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\22-rogue-stats.js
   function createRogueRunStats() {
     return { damageTaken: 0, damageDealt: 0, healing: 0, ammoSpent: 0 };
   }
@@ -1853,7 +1858,7 @@ var TankGame = (() => {
     return ROGUE_RUN_METRICS.map((metric) => ({ ...metric, value: formatRogueMetric(values[metric.key], metric.decimals) }));
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\23-progression.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\23-progression.js
   var PROGRESSION_KEY = "tank-battle.progression.v1";
   var SUPER_UNLOCK_COST = 1e5;
   var VICTORY_POINTS_PER_KILL = 20;
@@ -1868,10 +1873,11 @@ var TankGame = (() => {
     if (data.unlocked.some((id) => !PROGRESSION_MODES.includes(id)) || data.receipts.some((id) => typeof id !== "string")) throw new Error("Invalid save");
     return { version: 1, points: data.points, unlocked: [...new Set(data.unlocked)], receipts: data.receipts.slice(-128) };
   }
-  function getVictoryReward({ mode, won, superMode = false, spectator = false, kills = 0, runPoints = 0 }) {
+  function getVictoryReward({ mode, won, superMode = false, spectator = false, kills = 0, runPoints = 0, revivesUsed = 0 }) {
     if (!won || superMode || spectator || !PROGRESSION_MODES.includes(mode)) return 0;
     if (mode === "roguelite" ? !Number.isFinite(runPoints) || runPoints < 0 : !amount(kills)) return 0;
-    const value = mode === "roguelite" ? Math.floor(runPoints) : kills * VICTORY_POINTS_PER_KILL;
+    if (mode === "roguelite" && !amount(revivesUsed)) return 0;
+    const value = mode === "roguelite" ? Math.floor(runPoints * 0.5 ** revivesUsed) : kills * VICTORY_POINTS_PER_KILL;
     return amount(value) ? value : 0;
   }
   var ProgressionStore = class {
@@ -1953,10 +1959,10 @@ var TankGame = (() => {
     };
   }
   function renderProgressionGuide() {
-    return `<section><h3>Victory points and permanent Super Modes</h3><p>Normal-mode victories add to one shared wallet. In Frontline, Siege Attack, Siege Defense, and Breakthrough, each personal kill is worth ${VICTORY_POINTS_PER_KILL} victory points, paid only if your team wins. Combat item points are separate. Defeat or leaving a match pays nothing.</p><p>In Roguelite, complete Round ${EXTRACTION_ROUND} to unlock Extract &amp; Win in preparation for Round ${EXTRACTION_ROUND + 1} and later. Extraction or surviving Round 30 counts as victory and banks only the run points remaining at the end, with no extra kill-based reward. Death is defeat and pays nothing. Spending run points lowers the possible payout.</p><p>Spend ${SUPER_UNLOCK_COST.toLocaleString("en-US")} shared victory points to permanently unlock Super Mode for one chosen mode; all five cost 500,000 total. Unlocking does not start a match. Use that mode's Play Super button afterward. Enter no longer bypasses locks. Every Super Mode awards zero victory points.</p><p>Roguelite Super Mode has unlimited run points and shows every ability during preparation. Select any ability repeatedly without the normal one-pick, rarity, prerequisite, or level restrictions. Recalibration still needs an owned ability; Pulse Shield remains a single timed shield when stacked. Ability tradeoffs and combat survival still apply.</p><p>The wallet and unlocks are saved in this browser on this site, independently of each run. Clearing site data removes them; another browser or the offline HTML has its own save. If saving fails, a visible status and Retry Save button appear.</p></section>`;
+    return `<section><h3>Victory points and permanent Super Modes</h3><p>Normal-mode victories add to one shared wallet. In Frontline, Siege Attack, Siege Defense, and Breakthrough, each personal kill is worth ${VICTORY_POINTS_PER_KILL} victory points, paid only if your team wins. Combat item points are separate. Defeat or leaving a match pays nothing.</p><p>In Roguelite, complete Round ${EXTRACTION_ROUND} to unlock Extract &amp; Win in preparation for Round ${EXTRACTION_ROUND + 1} and later. Extraction or surviving Round 30 counts as victory and banks only the run points remaining at the end, with no extra kill-based reward. Roguelite has three total lives and two instant full-HP revivals. Each revival halves final victory points (100% → 50% → 25%, rounded down); spendable run points stay unchanged. The third death is defeat and pays nothing. Spending run points lowers the possible payout.</p><p>Spend ${SUPER_UNLOCK_COST.toLocaleString("en-US")} shared victory points to permanently unlock Super Mode for one chosen mode; all five cost 500,000 total. Unlocking does not start a match. Use that mode's Play Super button afterward. Enter no longer bypasses locks. Every Super Mode awards zero victory points.</p><p>Roguelite Super Mode has unlimited run points and shows every ability during preparation. Select any ability repeatedly without the normal one-pick, rarity, prerequisite, or level restrictions. Left click an ability to add one level; right click it to remove one level directly. Recalibration also remains available; Pulse Shield remains a single timed shield when stacked. Ability tradeoffs and combat survival still apply.</p><p>The wallet and unlocks are saved in this browser on this site, independently of each run. Clearing site data removes them; another browser or the offline HTML has its own save. If saving fails, a visible status and Retry Save button appear.</p></section>`;
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\locales\en.json
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\locales\en.json
   var en_default = {
     "language.label": "Language",
     "menu.select": "Mode Select",
@@ -1976,13 +1982,15 @@ var TankGame = (() => {
     "rogue.won": "All {rounds} Rounds Survived!",
     "rogue.extracted": "Extracted after Round {round}!",
     "rogue.preparation": "Round {round} / {rounds} · Survive {seconds}s · Choose one of {choices} free abilities or continue without choosing · Common 60% / Rare 30% / Legendary 10%",
-    "rogue.super": "SUPER MODE · Unlimited run points · All abilities, repeat freely · No victory points",
+    "rogue.super": "SUPER MODE · Unlimited run points · Left click: level +1 · Right click: level −1 · No victory points",
     "rogue.extract": "Extract & Win",
     "rogue.startRound": "Start Round {round}",
     "rogue.buyAmmo": "Buy {ammo} ammo ({points} pt)",
     "rogue.enterPoints": "Enter points",
     "rogue.ammoRate": "Round {round}: 1 pt = {ammo} ammo",
     "rogue.stats": "Stats",
+    "rogue.lives": "Lives {lives}/{total} · Victory points {percent}%",
+    "rogue.reviveRule": "Full HP on revival. Victory points halve each revive (100% → 50% → 25%); run points stay unchanged.",
     "rogue.owned": "Acquired abilities",
     "rogue.results": "Run Results",
     "rogue.upgradeHeading": "Upgrades",
@@ -1996,6 +2004,8 @@ var TankGame = (() => {
     "upgrade.attackSpeed.description": "+3% of base fire rate",
     "upgrade.armor.name": "Armor",
     "upgrade.armor.description": "−{amount} damage per hit; minimum 1",
+    "upgrade.spread.name": "Accuracy",
+    "upgrade.spread.description": "−5% base spread (max Lv.20)",
     "mode.frontline.name": "Frontline",
     "mode.frontline.tag": "TERRITORY WAR",
     "mode.frontline.description": "Capture strongholds. Push the front. Break their base.",
@@ -2039,10 +2049,10 @@ var TankGame = (() => {
     "guide.title": "Roguelite Mode Guide",
     "guide.progression": "Progression Guide",
     "guide.close": "Close ×",
-    "guide.progressionText": "Normal team victories bank {killPoints} points per personal kill. Roguelite banks remaining run points on victory, not an extra kill reward. Defeat or leaving pays nothing.",
-    "guide.unlockText": "Each mode permanently unlocks Super Mode for {cost} shared points (five modes: {total}). Super victories give no points. Roguelite Super has infinite run points and unrestricted repeat ability picks. Tradeoffs still apply. Saves belong to this browser/site; clearing site data deletes them.",
+    "guide.progressionText": "Normal team victories bank {killPoints} points per personal kill. Roguelite banks remaining run points on victory, not an extra kill reward. Defeat or leaving pays nothing. Full HP on revival. Victory points halve each revive (100% → 50% → 25%); run points stay unchanged.",
+    "guide.unlockText": "Each mode permanently unlocks Super Mode for {cost} shared points (five modes: {total}). Super victories give no points. Roguelite Super has infinite run points and unrestricted repeat ability picks. Tradeoffs still apply. Saves belong to this browser/site; clearing site data deletes them. Left click an ability to add a level; right click it to remove a level directly.",
     "guide.survival": "Survival and preparation",
-    "guide.survivalText": "Survive {rounds} rounds of {seconds}s. Start with {hp} HP and {ammo} ammo. After clearing round {extract}, Extract & Win becomes available before the next enemy die. Death means defeat. HP, ammo and upgrades carry over; no automatic healing. Music stops on victory or defeat.",
+    "guide.survivalText": "Survive {rounds} rounds of {seconds}s. Start with {hp} HP and {ammo} ammo. After clearing round {extract}, Extract & Win becomes available before the next enemy die. Three lives total: instantly revive at full HP twice; the third death ends the run. Each revival halves final victory points; run points stay unchanged. HP, ammo and upgrades carry over; no automatic healing. Music stops on victory or defeat.",
     "guide.economy": "Points, upgrades and ammunition",
     "guide.economyText": "Each kill gives {points} run points. Before rounds 2–{rounds}, receive {supply} ammo and choose at most one of {choices} abilities, or skip. Upgrade prices start at 5 and rise by 2 per purchase of that item. Repair fully heals; increasing max HP does not heal. Armor reduces each hit, minimum 1; negative armor adds damage. Ammo per point = max(1, 21 − round): 20 at R1, 1 from R20 onward. Standard shells cost 1 ammo; explosive payloads cost {payload}.",
     "guide.abilities": "Abilities and tradeoffs",
@@ -2244,7 +2254,7 @@ var TankGame = (() => {
     "text.FIELD MANUAL": "FIELD MANUAL"
   };
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\locales\ko.json
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\locales\ko.json
   var ko_default = {
     "language.label": "언어",
     "menu.select": "모드 선택",
@@ -2264,13 +2274,15 @@ var TankGame = (() => {
     "rogue.won": "{rounds}라운드 생존 완료!",
     "rogue.extracted": "{round}라운드 후 철수 완료!",
     "rogue.preparation": "라운드 {round}/{rounds} · {seconds}초 생존 · 능력 {choices}개 중 1개 선택 또는 생략 · 일반 60% / 희귀 30% / 전설 10%",
-    "rogue.super": "슈퍼모드 · 무한 런 포인트 · 모든 능력 반복 선택 · 승리 보상 없음",
+    "rogue.super": "슈퍼모드 · 무한 런 포인트 · 좌클릭: 레벨 +1 · 우클릭: 레벨 −1 · 승리 보상 없음",
     "rogue.extract": "철수하여 승리",
     "rogue.startRound": "{round}라운드 시작",
     "rogue.buyAmmo": "탄약 {ammo}발 구매 ({points}점)",
     "rogue.enterPoints": "포인트 입력",
     "rogue.ammoRate": "{round}라운드: 1점 = 탄약 {ammo}발",
     "rogue.stats": "스탯",
+    "rogue.lives": "목숨 {lives}/{total} · 승리 포인트 {percent}%",
+    "rogue.reviveRule": "사망 즉시 최대 체력으로 부활. 부활마다 승리 포인트 반감(100% → 50% → 25%), 일반 런 포인트는 유지됩니다.",
     "rogue.owned": "보유 능력",
     "rogue.results": "플레이 결과",
     "rogue.upgradeHeading": "업그레이드",
@@ -2284,6 +2296,8 @@ var TankGame = (() => {
     "upgrade.attackSpeed.description": "기본 연사속도 +3%",
     "upgrade.armor.name": "방어력",
     "upgrade.armor.description": "피격당 피해 −{amount}, 최소 1",
+    "upgrade.spread.name": "탄퍼짐 감소",
+    "upgrade.spread.description": "기본 탄퍼짐 −5% (최대 20레벨)",
     "mode.frontline.name": "전선",
     "mode.frontline.tag": "영토 전쟁",
     "mode.frontline.description": "거점을 점령하고 전선을 밀어 적 기지를 파괴하세요.",
@@ -2327,10 +2341,10 @@ var TankGame = (() => {
     "guide.title": "로그라이트 모드 설명",
     "guide.progression": "진행 및 해금 안내",
     "guide.close": "닫기 ×",
-    "guide.progressionText": "일반 팀전은 승리 시 개인 킬당 {killPoints}점을 지갑에 적립합니다. 로그라이트는 승리 시 남은 런 포인트만 정산하며 추가 킬 보상은 없습니다. 패배하거나 중도 이탈하면 보상은 없습니다.",
-    "guide.unlockText": "공용 포인트 {cost}점으로 모드 하나의 슈퍼모드를 영구 해금합니다(5개 총 {total}점). 모든 슈퍼모드는 승리 보상이 없습니다. 로그라이트 슈퍼는 런 포인트 무한 및 능력 무제한 반복 선택이며 반작용은 그대로 적용됩니다. 저장은 이 브라우저·사이트에 귀속되고 사이트 데이터를 지우면 삭제됩니다.",
+    "guide.progressionText": "일반 팀전은 승리 시 개인 킬당 {killPoints}점을 지갑에 적립합니다. 로그라이트는 승리 시 남은 런 포인트만 정산하며 추가 킬 보상은 없습니다. 패배하거나 중도 이탈하면 보상은 없습니다. 사망 즉시 최대 체력으로 부활. 부활마다 승리 포인트 반감(100% → 50% → 25%), 일반 런 포인트는 유지됩니다.",
+    "guide.unlockText": "공용 포인트 {cost}점으로 모드 하나의 슈퍼모드를 영구 해금합니다(5개 총 {total}점). 모든 슈퍼모드는 승리 보상이 없습니다. 로그라이트 슈퍼는 런 포인트 무한 및 능력 무제한 반복 선택이며 반작용은 그대로 적용됩니다. 저장은 이 브라우저·사이트에 귀속되고 사이트 데이터를 지우면 삭제됩니다. 능력 카드를 좌클릭하면 1레벨 상승하고 우클릭하면 즉시 1레벨 감소합니다.",
     "guide.survival": "생존과 라운드 준비",
-    "guide.survivalText": "{seconds}초씩 {rounds}라운드를 생존합니다. 체력 {hp}, 탄약 {ammo}으로 시작합니다. {extract}라운드 완료 후 다음 적 주사위를 굴리기 전 철수하여 승리할 수 있습니다. 사망은 패배입니다. 체력·탄약·강화는 유지되며 자동 회복은 없습니다. 승패가 결정되면 음악이 멈춥니다.",
+    "guide.survivalText": "{seconds}초씩 {rounds}라운드를 생존합니다. 체력 {hp}, 탄약 {ammo}으로 시작합니다. {extract}라운드 완료 후 다음 적 주사위를 굴리기 전 철수하여 승리할 수 있습니다. 처음 목숨을 포함해 총 3개이며 최대 2번 즉시 최대 체력으로 부활합니다. 세 번째 사망 시 패배합니다. 부활마다 최종 승리 포인트만 절반으로 줄고 일반 런 포인트는 유지됩니다. 체력·탄약·강화는 유지되며 자동 회복은 없습니다. 승패가 결정되면 음악이 멈춥니다.",
     "guide.economy": "포인트·강화·탄약",
     "guide.economyText": "킬당 런 포인트 {points}점을 얻습니다. 2~{rounds}라운드 준비에서 탄약 {supply}발을 받고 {choices}개 능력 중 하나를 고르거나 생략합니다. 강화 비용은 항목별 5점부터 시작해 구매마다 2점 증가합니다. 수리는 전량 회복하며 최대 체력 증가 자체는 회복하지 않습니다. 방어력은 피격당 피해를 줄이되 최소 1이고 음수 방어력은 피해를 늘립니다. 1점당 탄약은 max(1, 21−라운드): 1라운드 20발, 20라운드 이후 1발입니다. 일반탄은 1발, 추가 폭발탄은 {payload}발을 소비합니다.",
     "guide.abilities": "능력과 반작용",
@@ -2532,7 +2546,7 @@ var TankGame = (() => {
     "text.FIELD MANUAL": "전투 매뉴얼"
   };
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\locales\zh.json
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\locales\zh.json
   var zh_default = {
     "language.label": "语言",
     "menu.select": "选择模式",
@@ -2552,13 +2566,15 @@ var TankGame = (() => {
     "rogue.won": "成功生存 {rounds} 回合！",
     "rogue.extracted": "第 {round} 回合后撤离成功！",
     "rogue.preparation": "回合 {round}/{rounds} · 生存 {seconds} 秒 · 从 {choices} 项能力中选一项或跳过 · 普通 60% / 稀有 30% / 传说 10%",
-    "rogue.super": "超级模式 · 无限局内点数 · 所有能力可重复选择 · 无胜利奖励",
+    "rogue.super": "超级模式 · 无限局内点数 · 左键：等级+1 · 右键：等级−1 · 无胜利奖励",
     "rogue.extract": "撤离并获胜",
     "rogue.startRound": "开始第 {round} 回合",
     "rogue.buyAmmo": "购买 {ammo} 发（{points} 点）",
     "rogue.enterPoints": "输入点数",
     "rogue.ammoRate": "第 {round} 回合：1 点 = {ammo} 发",
     "rogue.stats": "属性",
+    "rogue.lives": "生命 {lives}/{total} · 胜利点数 {percent}%",
+    "rogue.reviveRule": "死亡后立即满血复活。每次复活胜利点数减半（100% → 50% → 25%），局内点数保持不变。",
     "rogue.owned": "已获能力",
     "rogue.results": "本局结果",
     "rogue.upgradeHeading": "升级",
@@ -2572,6 +2588,8 @@ var TankGame = (() => {
     "upgrade.attackSpeed.description": "基础射速 +3%",
     "upgrade.armor.name": "护甲",
     "upgrade.armor.description": "每次受伤 −{amount}，最低为 1",
+    "upgrade.spread.name": "精准度",
+    "upgrade.spread.description": "基础散布−5%（最高20级）",
     "mode.frontline.name": "前线",
     "mode.frontline.tag": "领土战争",
     "mode.frontline.description": "占领据点，推进战线，摧毁敌方基地。",
@@ -2615,10 +2633,10 @@ var TankGame = (() => {
     "guide.title": "轻度肉鸽模式说明",
     "guide.progression": "进度与解锁说明",
     "guide.close": "关闭 ×",
-    "guide.progressionText": "普通团队模式获胜后，每次个人击杀向钱包存入 {killPoints} 点。轻度肉鸽获胜时仅结算剩余局内点数，无额外击杀奖励。失败或中途退出无奖励。",
-    "guide.unlockText": "消耗共享点数 {cost} 可永久解锁一个模式的超级模式（五个共 {total}）。超级模式均无胜利奖励。轻度肉鸽超级模式拥有无限局内点数，能力可无限重复选择，副作用仍然生效。存档仅保存在此浏览器和网站，清除网站数据会删除存档。",
+    "guide.progressionText": "普通团队模式获胜后，每次个人击杀向钱包存入 {killPoints} 点。轻度肉鸽获胜时仅结算剩余局内点数，无额外击杀奖励。失败或中途退出无奖励。 死亡后立即满血复活。每次复活胜利点数减半（100% → 50% → 25%），局内点数保持不变。",
+    "guide.unlockText": "消耗共享点数 {cost} 可永久解锁一个模式的超级模式（五个共 {total}）。超级模式均无胜利奖励。轻度肉鸽超级模式拥有无限局内点数，能力可无限重复选择，副作用仍然生效。存档仅保存在此浏览器和网站，清除网站数据会删除存档。 左键点击能力可升1级，右键点击可直接降1级。",
     "guide.survival": "生存与回合准备",
-    "guide.survivalText": "生存 {rounds} 回合，每回合 {seconds} 秒。初始生命 {hp}、弹药 {ammo}。完成第 {extract} 回合后，可在投掷下一次敌人骰子前撤离获胜。死亡即失败。生命、弹药与升级保留，不自动回血。胜负确定后音乐停止。",
+    "guide.survivalText": "生存 {rounds} 回合，每回合 {seconds} 秒。初始生命 {hp}、弹药 {ammo}。完成第 {extract} 回合后，可在投掷下一次敌人骰子前撤离获胜。总共3条命：前两次死亡立即满血复活，第三次死亡结束挑战。每次复活仅最终胜利点数减半，局内点数不变。生命、弹药与升级保留，不自动回血。胜负确定后音乐停止。",
     "guide.economy": "点数、升级与弹药",
     "guide.economyText": "每次击杀获得 {points} 局内点数。第 2–{rounds} 回合准备时获得 {supply} 发弹药，并从 {choices} 项能力中选一项或跳过。各升级从 5 点起，每次购买同一项增加 2 点。修理回满生命，提高最大生命不回血。护甲降低单次伤害，最低为 1；负护甲增加伤害。每点购买弹药数为 max(1, 21−回合)：第 1 回合 20 发，第 20 回合起 1 发。普通弹消耗 1 发弹药，额外爆炸弹消耗 {payload}。",
     "guide.abilities": "能力与副作用",
@@ -2820,7 +2838,7 @@ var TankGame = (() => {
     "text.FIELD MANUAL": "作战手册"
   };
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\locales\ja.json
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\locales\ja.json
   var ja_default = {
     "language.label": "言語",
     "menu.select": "モード選択",
@@ -2840,13 +2858,15 @@ var TankGame = (() => {
     "rogue.won": "全{rounds}ラウンド生存！",
     "rogue.extracted": "ラウンド{round}終了後に撤退成功！",
     "rogue.preparation": "ラウンド{round}/{rounds} · {seconds}秒生存 · {choices}個から1つ選択、またはスキップ · コモン60% / レア30% / レジェンダリー10%",
-    "rogue.super": "スーパーモード · ラン内ポイント無限 · 全能力を繰り返し選択 · 勝利報酬なし",
+    "rogue.super": "スーパーモード · ポイント無限 · 左クリック：レベル+1 · 右クリック：レベル−1 · 勝利報酬なし",
     "rogue.extract": "撤退して勝利",
     "rogue.startRound": "ラウンド{round}開始",
     "rogue.buyAmmo": "弾薬{ammo}発を購入（{points} pt）",
     "rogue.enterPoints": "ポイントを入力",
     "rogue.ammoRate": "ラウンド{round}：1 pt = {ammo}発",
     "rogue.stats": "ステータス",
+    "rogue.lives": "残機 {lives}/{total} · 勝利ポイント {percent}%",
+    "rogue.reviveRule": "死亡時に最大HPで即復活。復活ごとに勝利ポイント半減（100% → 50% → 25%）。ラン内ポイントは維持。",
     "rogue.owned": "取得済み能力",
     "rogue.results": "プレイ結果",
     "rogue.upgradeHeading": "アップグレード",
@@ -2860,6 +2880,8 @@ var TankGame = (() => {
     "upgrade.attackSpeed.description": "基礎連射速度+3%",
     "upgrade.armor.name": "装甲",
     "upgrade.armor.description": "被弾ダメージ−{amount}、最低1",
+    "upgrade.spread.name": "精度",
+    "upgrade.spread.description": "基本の拡散−5%（最大Lv.20）",
     "mode.frontline.name": "前線",
     "mode.frontline.tag": "領土戦",
     "mode.frontline.description": "拠点を占領し、前線を押し上げ、敵基地を破壊しよう。",
@@ -2903,10 +2925,10 @@ var TankGame = (() => {
     "guide.title": "ローグライトガイド",
     "guide.progression": "進行・解放ガイド",
     "guide.close": "閉じる ×",
-    "guide.progressionText": "通常チーム戦は勝利時に個人撃破ごとに{killPoints} ptを残高へ加算。ローグライトは勝利時の残りラン内ポイントのみ精算し、追加撃破報酬はありません。敗北・途中退出は報酬なし。",
-    "guide.unlockText": "共通ポイント{cost}で1モードのスーパーを永久解放（5つで{total}）。全スーパーで勝利報酬はありません。ローグライトスーパーはポイント無限・能力の繰り返し選択が無制限。代償は適用されます。保存はこのブラウザー・サイト専用で、サイトデータ削除により失われます。",
+    "guide.progressionText": "通常チーム戦は勝利時に個人撃破ごとに{killPoints} ptを残高へ加算。ローグライトは勝利時の残りラン内ポイントのみ精算し、追加撃破報酬はありません。敗北・途中退出は報酬なし。 死亡時に最大HPで即復活。復活ごとに勝利ポイント半減（100% → 50% → 25%）。ラン内ポイントは維持。",
+    "guide.unlockText": "共通ポイント{cost}で1モードのスーパーを永久解放（5つで{total}）。全スーパーで勝利報酬はありません。ローグライトスーパーはポイント無限・能力の繰り返し選択が無制限。代償は適用されます。保存はこのブラウザー・サイト専用で、サイトデータ削除により失われます。 能力を左クリックで1レベル上げ、右クリックで直接1レベル下げられます。",
     "guide.survival": "生存と準備",
-    "guide.survivalText": "{seconds}秒のラウンドを{rounds}回生存。初期HP{hp}・弾薬{ammo}。ラウンド{extract}完了後、次の敵ダイス前に撤退して勝利できます。死亡は敗北。HP・弾薬・強化は持ち越し、自動回復なし。勝敗決定時に音楽が止まります。",
+    "guide.survivalText": "{seconds}秒のラウンドを{rounds}回生存。初期HP{hp}・弾薬{ammo}。ラウンド{extract}完了後、次の敵ダイス前に撤退して勝利できます。残機は最初を含め計3つ。2回まで最大HPで即復活し、3回目の死亡で敗北します。復活ごとに最終勝利ポイントのみ半減し、ラン内ポイントは維持されます。HP・弾薬・強化は持ち越し、自動回復なし。勝敗決定時に音楽が止まります。",
     "guide.economy": "ポイント・強化・弾薬",
     "guide.economyText": "撃破ごとに{points}ラン内pt。ラウンド2～{rounds}の準備で弾薬{supply}発を補給し、能力{choices}個から1つ選ぶかスキップ。強化は項目ごとに5ptから始まり、購入ごとに2pt増加。修理は全回復、最大HP増加は回復しません。装甲は被弾ダメージを軽減し最低1、負の装甲は被害増加。1ptの弾薬数=max(1,21−ラウンド)：R1は20発、R20以降は1発。通常弾は1、追加爆発弾は{payload}を消費。",
     "guide.abilities": "能力と代償",
@@ -3108,7 +3130,7 @@ var TankGame = (() => {
     "text.FIELD MANUAL": "戦闘マニュアル"
   };
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\locales\ru.json
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\locales\ru.json
   var ru_default = {
     "language.label": "Язык",
     "menu.select": "Выбор режима",
@@ -3128,13 +3150,15 @@ var TankGame = (() => {
     "rogue.won": "Все {rounds} раундов пройдены!",
     "rogue.extracted": "Эвакуация после раунда {round}!",
     "rogue.preparation": "Раунд {round}/{rounds} · Выжить {seconds} с · Выберите 1 из {choices} или пропустите · Обычные 60% / Редкие 30% / Легендарные 10%",
-    "rogue.super": "СУПЕРРЕЖИМ · Бесконечные очки · Любые способности повторно · Без наград",
+    "rogue.super": "СУПЕРРЕЖИМ · Очки без ограничений · ЛКМ: уровень +1 · ПКМ: уровень −1 · Без наград",
     "rogue.extract": "Эвакуироваться и победить",
     "rogue.startRound": "Начать раунд {round}",
     "rogue.buyAmmo": "Купить {ammo} снарядов ({points} очк.)",
     "rogue.enterPoints": "Введите очки",
     "rogue.ammoRate": "Раунд {round}: 1 очко = {ammo} снарядов",
     "rogue.stats": "Характеристики",
+    "rogue.lives": "Жизни {lives}/{total} · Очки победы {percent}%",
+    "rogue.reviveRule": "Мгновенное возрождение с полным HP. Очки победы уменьшаются вдвое (100% → 50% → 25%); очки забега сохраняются.",
     "rogue.owned": "Полученные способности",
     "rogue.results": "Итоги забега",
     "rogue.upgradeHeading": "Улучшения",
@@ -3148,6 +3172,8 @@ var TankGame = (() => {
     "upgrade.attackSpeed.description": "+3% базовой скорострельности",
     "upgrade.armor.name": "Броня",
     "upgrade.armor.description": "−{amount} урона за попадание, минимум 1",
+    "upgrade.spread.name": "Точность",
+    "upgrade.spread.description": "−5% разброса (макс. ур.20)",
     "mode.frontline.name": "Линия фронта",
     "mode.frontline.tag": "ВОЙНА ЗА ТЕРРИТОРИЮ",
     "mode.frontline.description": "Захватывайте опорные пункты, продвигайтесь и уничтожьте базу врага.",
@@ -3191,10 +3217,10 @@ var TankGame = (() => {
     "guide.title": "Руководство Roguelite",
     "guide.progression": "Прогресс и разблокировки",
     "guide.close": "Закрыть ×",
-    "guide.progressionText": "В обычных командных режимах победа приносит {killPoints} очков за личное уничтожение. Roguelite зачисляет остаток очков забега при победе, без отдельной награды за убийства. Поражение и выход не дают наград.",
-    "guide.unlockText": "За {cost} общих очков навсегда открывается суперрежим одного режима (все пять: {total}). Суперрежимы не дают наград. В супер-Roguelite очки бесконечны, способности можно выбирать повторно без ограничений, но штрафы действуют. Сохранение привязано к браузеру и сайту; очистка данных удалит его.",
+    "guide.progressionText": "В обычных командных режимах победа приносит {killPoints} очков за личное уничтожение. Roguelite зачисляет остаток очков забега при победе, без отдельной награды за убийства. Поражение и выход не дают наград. Мгновенное возрождение с полным HP. Очки победы уменьшаются вдвое (100% → 50% → 25%); очки забега сохраняются.",
+    "guide.unlockText": "За {cost} общих очков навсегда открывается суперрежим одного режима (все пять: {total}). Суперрежимы не дают наград. В супер-Roguelite очки бесконечны, способности можно выбирать повторно без ограничений, но штрафы действуют. Сохранение привязано к браузеру и сайту; очистка данных удалит его. ЛКМ по способности повышает её уровень на 1, ПКМ сразу понижает на 1.",
     "guide.survival": "Выживание и подготовка",
-    "guide.survivalText": "Выживите в {rounds} раундах по {seconds} с. Старт: {hp} здоровья и {ammo} снарядов. После раунда {extract} можно эвакуироваться до броска следующего кубика врага. Смерть — поражение. Здоровье, боеприпасы и улучшения сохраняются, автолечения нет. При исходе боя музыка останавливается.",
+    "guide.survivalText": "Выживите в {rounds} раундах по {seconds} с. Старт: {hp} здоровья и {ammo} снарядов. После раунда {extract} можно эвакуироваться до броска следующего кубика врага. Всего 3 жизни: два мгновенных возрождения с полным HP, третья смерть завершает забег. Каждое возрождение вдвое уменьшает только итоговую награду; очки забега сохраняются. Здоровье, боеприпасы и улучшения сохраняются, автолечения нет. При исходе боя музыка останавливается.",
     "guide.economy": "Очки, улучшения и боеприпасы",
     "guide.economyText": "Уничтожение даёт {points} очков забега. Перед раундами 2–{rounds} выдаются {supply} снарядов и выбор одной из {choices} способностей либо пропуск. Цена улучшения: от 5, затем +2 за покупку того же вида. Ремонт лечит полностью; рост максимума здоровья не лечит. Броня уменьшает урон до минимума 1, отрицательная увеличивает. Снарядов за очко: max(1,21−раунд), от 20 в R1 до 1 с R20. Обычный снаряд стоит 1 боеприпас, взрывной — {payload}.",
     "guide.abilities": "Способности и штрафы",
@@ -3396,7 +3422,7 @@ var TankGame = (() => {
     "text.FIELD MANUAL": "БОЕВОЕ РУКОВОДСТВО"
   };
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\24-i18n.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\24-i18n.js
   var LANGUAGE_KEY = "tank-battle.language.v1";
   var LANGUAGE_CATALOGS = Object.freeze(Object.fromEntries([
     ["en", "English", en_default],
@@ -3495,7 +3521,7 @@ var TankGame = (() => {
     }
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\30-entities.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\30-entities.js
   function getEquilateralTriangleVertices(radius) {
     const halfHeight = Math.sqrt(3) * radius / 2;
     return [
@@ -4032,7 +4058,7 @@ var TankGame = (() => {
     }
   };
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\31-systems.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\31-systems.js
   var AI_CONSTANTS = {
     STRAFE_MIN_TIME: 0.5,
     STRAFE_MAX_TIME: 2,
@@ -5745,7 +5771,7 @@ var TankGame = (() => {
     }
   };
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\40-rogue-balance.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\40-rogue-balance.js
   var ROGUE_PLAYER_BASE = Object.freeze({ maxHP: 125, speed: 200 });
   var ARMOR_PER_UPGRADE = 1;
   var ROGUE_EXPLOSION_RULES = Object.freeze({
@@ -5834,7 +5860,7 @@ var TankGame = (() => {
     return radii.join(" / ") || "None";
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\41-rogue-abilities.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\41-rogue-abilities.js
   var DIVIDEND_RULES = Object.freeze({ pointsPerRound: 100, pointsCap: 5e3 });
   var ABILITY_CHOICE_COUNT = 4;
   var ABILITIES = Object.freeze({
@@ -6074,6 +6100,7 @@ var TankGame = (() => {
       damageMultiplier: Math.max(0.2, 1 + levels.damage * 0.03 + (totals.damage ?? 0)),
       attackSpeedMultiplier: Math.max(0.25, 1 + levels.attackSpeed * 0.03 + (totals.attackSpeed ?? 0)),
       armor: levels.armor * ARMOR_PER_UPGRADE + (totals.armor ?? 0),
+      spreadMultiplier: Math.max(0, 1 - (levels.spread ?? 0) * 0.05),
       projectileSpeedMultiplier: Math.max(0.2, 1 + (totals.projectileSpeed ?? 0)) * shellSpeedMultiplier,
       projectileLifetimeMultiplier: 1 + (totals.projectileLifetime ?? 0),
       projectileSizeMultiplier,
@@ -6138,16 +6165,18 @@ var TankGame = (() => {
     }]);
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\42-rogue-state.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\42-rogue-state.js
   var ROUND_SECONDS = 30;
   var ROUND_COUNT = 30;
   var KILL_POINTS = 5;
+  var STARTING_LIVES = 3;
   var UPGRADES = Object.freeze({
     heal: { name: "Repair", description: "Restore all HP" },
     speed: { name: "Speed", description: "+3% of base speed" },
     damage: { name: "Damage", description: "+3% of base damage" },
     attackSpeed: { name: "Fire Rate", description: "+3% of base fire rate" },
-    armor: { name: "Armor", description: `−${ARMOR_PER_UPGRADE} damage per hit; minimum 1` }
+    armor: { name: "Armor", description: `−${ARMOR_PER_UPGRADE} damage per hit; minimum 1` },
+    spread: { name: "Accuracy", description: "−5% of base shell spread; zero spread at Lv.20", maxLevel: 20 }
   });
   var MIXES = [
     [80, 15, 5],
@@ -6178,6 +6207,8 @@ var TankGame = (() => {
       this.points = superMode ? Infinity : 0;
       this.pointsEarned = 0;
       this.kills = 0;
+      this.lives = STARTING_LIVES;
+      this.revivesUsed = 0;
       this.abilities = [];
       this.abilityChoices = [];
       this.selectedAbility = null;
@@ -6208,6 +6239,21 @@ var TankGame = (() => {
     cost(key) {
       return Object.hasOwn(UPGRADES, key) ? 5 + this.levels[key] * 2 : Infinity;
     }
+    get victoryMultiplier() {
+      return 0.5 ** this.revivesUsed;
+    }
+    revive(player) {
+      if (this.phase !== "combat" || player.hp > 0) return false;
+      if (this.lives <= 1) {
+        this.lives = 0;
+        return false;
+      }
+      this.lives--;
+      this.revivesUsed++;
+      player.hp = player.maxHP;
+      if (player.runStats) player.runStats.healing += player.maxHP;
+      return true;
+    }
     applyStats(player) {
       const stats = calculateRogueStats(this.levels, this.abilities);
       if (this.isSuperMode) stats.pointsCap = Infinity;
@@ -6217,7 +6263,7 @@ var TankGame = (() => {
     }
     chooseAbility(id, player) {
       if (this.phase !== "shop" || this.diceRolled || this.pendingRemoval || !this.canChooseAbility(id)) return false;
-      this.abilitiesBeforeChoice = [...this.abilities];
+      this.abilitiesBeforeChoice = this.isSuperMode ? null : [...this.abilities];
       this.selectedAbility = id;
       if (ABILITIES[id].action === "remove") {
         this.pendingRemoval = true;
@@ -6243,17 +6289,21 @@ var TankGame = (() => {
       return true;
     }
     removeAbility(id, player) {
-      if (this.phase !== "shop" || this.diceRolled || !this.pendingRemoval) return false;
+      if (this.phase !== "shop" || this.diceRolled || !this.pendingRemoval && !this.isSuperMode) return false;
       const index = this.abilities.lastIndexOf(id);
       if (index < 0) return false;
       this.abilities.splice(index, 1);
+      if (this.isSuperMode) {
+        this.preparationPicks[id] = (this.preparationPicks[id] ?? 0) - 1;
+        if (!this.preparationPicks[id]) delete this.preparationPicks[id];
+      }
       this.pendingRemoval = false;
       this.removedAbility = id;
       this.applyStats(player);
       return true;
     }
     buy(key, player) {
-      if (this.phase !== "shop" || this.diceRolled || !Object.hasOwn(UPGRADES, key) || this.points < this.cost(key)) return false;
+      if (this.phase !== "shop" || this.diceRolled || !Object.hasOwn(UPGRADES, key) || this.points < this.cost(key) || this.levels[key] >= (UPGRADES[key].maxLevel ?? Infinity)) return false;
       if (key === "heal" && player.hp >= player.maxHP) return false;
       this.points -= this.cost(key);
       this.levels[key]++;
@@ -6288,6 +6338,7 @@ var TankGame = (() => {
     tick(dt, hp) {
       if (this.phase !== "combat") return;
       if (hp <= 0) {
+        this.lives = 0;
         this.phase = "lost";
         return;
       }
@@ -6324,7 +6375,7 @@ var TankGame = (() => {
     }
   };
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\43-rogue-effects.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\43-rogue-effects.js
   var ROGUE_WARNING_SECONDS = 5;
   function getRogueCountdown(remaining, inCombat) {
     if (!inCombat || remaining <= 0 || remaining > ROGUE_WARNING_SECONDS) {
@@ -6380,7 +6431,7 @@ var TankGame = (() => {
     }
   };
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\44-rogue-transition.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\44-rogue-transition.js
   var ROUND_END_SECONDS = 1.5;
   var PANEL_START_SECONDS = 0.95;
   function getRoundTransitionFrame(elapsed) {
@@ -6413,7 +6464,7 @@ var TankGame = (() => {
     }
   };
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\45-rogue-projectiles.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\45-rogue-projectiles.js
   function traceRogueRicochet(bullet, bounds) {
     const left = bounds.minX + bullet.radius, right = bounds.maxX - bullet.radius;
     const top = bounds.minY + bullet.radius, bottom = bounds.maxY - bullet.radius;
@@ -6458,7 +6509,7 @@ var TankGame = (() => {
     bullet.y = y;
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\50-rogue-world.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\50-rogue-world.js
   var RoguePlayerTank = class extends Tank {
     constructor(x, y) {
       super(x, y, "blue", true, false, "standard");
@@ -6490,13 +6541,14 @@ var TankGame = (() => {
       return true;
     }
     takeDamage(damage) {
-      if (!Number.isFinite(damage) || damage <= 0 || this.isShieldActive()) return;
+      if (this.hp <= 0 || !Number.isFinite(damage) || damage <= 0 || this.isShieldActive()) return;
       const before = Math.max(0, this.hp);
       const incoming = damage + Math.max(0, -this.armor);
       const armored = this.armor > 0 ? Math.max(1, incoming - this.armor) : incoming;
       const scaled = armored * (this.incomingDamageMultiplier ?? 1);
       super.takeDamage(scaled + Math.max(0, this.armor));
       this.runStats.damageTaken += before - Math.max(0, this.hp);
+      if (this.hp <= 0) this.onLethalDamage?.();
     }
     isShieldActive() {
       return !!this.pulseShield && this.combatElapsed >= 3 - 1e-9 && (this.combatElapsed + 1e-9) % 3 < 1;
@@ -6748,7 +6800,7 @@ var TankGame = (() => {
     }
   };
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\51-rogue-history.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\51-rogue-history.js
   var ROGUE_HISTORY_METRICS = ROGUE_RUN_METRICS;
   var RogueRunHistory = class {
     constructor() {
@@ -6815,7 +6867,7 @@ var TankGame = (() => {
     return { series, ticks: [0, 25, 50, 75, 100].map((value) => ({ value, y: 240 - value * 2.2 })) };
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\75-localized-game-text.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\75-localized-game-text.js
   var abilityName = (id) => t(`ability.${id}.name`, {}, ABILITIES[id]?.name ?? id);
   var rarityName = (rarity) => t(`rarity.${rarity}`);
   var statValue = (value) => String(value).replace(/\b(Shell|Nova|blast|None|Unlimited)\b/g, (word) => tx(word));
@@ -6842,7 +6894,7 @@ var TankGame = (() => {
     return t(superMode ? "wallet.noReward" : "wallet.reward", { points: getI18n().number(reward), wallet: getI18n().number(store.data.points) }) + (store.error ? ` | ${tx(store.error)}` : "");
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\76-localized-guide.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\76-localized-guide.js
   var escape = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
   var section = (title, text) => `<section><h3>${escape(title)}</h3><p>${escape(text)}</p></section>`;
   function renderLocalizedProgressionGuide() {
@@ -6862,7 +6914,7 @@ var TankGame = (() => {
     return renderLocalizedProgressionGuide() + paragraphs.map(([key, params]) => section(t(`guide.${titles[key] ?? key}`), t(`guide.${key === "ability" ? "ability" : key}Text`, params))).join("") + upgrades + abilities;
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\77-rogue-guide.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\77-rogue-guide.js
   var escapeHTML = (value) => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   function renderRogueGuide() {
     if (getI18n().locale !== "en") return renderLocalizedRogueGuide();
@@ -6870,7 +6922,8 @@ var TankGame = (() => {
     const tiers = Object.keys(RARITIES);
     const abilities = Object.entries(ABILITIES).sort(([a], [b]) => tiers.indexOf(abilityRarity(a)) - tiers.indexOf(abilityRarity(b)));
     return `${renderProgressionGuide()}<section><h3>Survive, upgrade, and balance the risk</h3>
-    <p>Control one tank through ${ROUND_COUNT} rounds of ${ROUND_SECONDS} seconds. Extract after completing Round 15 or survive the final round for VICTORY; destruction immediately ends the run with LOST. Music stops for either result. There are no allies, bases, or respawns, and no passive point income by default.</p>
+    <p>Control one tank through ${ROUND_COUNT} rounds of ${ROUND_SECONDS} seconds. You have 3 lives in total: the first two lethal hits revive you instantly at your current maximum HP; the third death ends the run with LOST. Extract after completing Round 15 or survive the final round for VICTORY. Music stops for either result. There are no allies or bases, and no passive point income by default.</p>
+    <p>Each revival halves only the final victory points: 100% → 50% → 25%, rounded down at settlement. Spendable run points, ammo, abilities, upgrades, position, and the round timer stay unchanged. Lives carry across rounds and reset only for a new run. Super Mode also has 3 lives and still awards no victory points.</p>
     <p>Start with ${ROGUE_PLAYER_BASE.maxHP} HP, ${ROGUE_PLAYER_BASE.speed} move speed, and ${STARTING_AMMO} ammo. Your Standard Cannon deals ${weapon.damage} base damage, fires ${1 / weapon.reloadTime} times per second, and has ${weapon.projectileSpeed} shell speed and ${weapon.projectileLifetime}s shell life. Weapon switching is disabled.</p>
     <p><strong>Controls:</strong> WASD / arrow keys to move, mouse to aim, left click to fire. Direct play requires a keyboard and mouse.</p></section>
     <section><h3>Between rounds</h3><p>Round 1 starts immediately. Before rounds 2–${ROUND_COUNT}, choose one free ability or skip it, buy upgrades or ammo, then start the next round. An enemy die rolls once; acknowledge the card to enter combat. Rolling locks purchases and ability changes. HP, ammo, upgrades, and abilities carry over.</p></section>
@@ -6928,26 +6981,33 @@ var TankGame = (() => {
     });
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\78-rogue-ability-ui.js
-  function renderRogueAbilityChoices(game, ended) {
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\78-rogue-ability-ui.js
+  function renderRogueAbilityChoices(game, ended, { previews = true } = {}) {
     const { state } = game;
-    const before = state.abilitiesBeforeChoice ?? state.abilities;
+    const before = state.isSuperMode ? state.abilities : state.abilitiesBeforeChoice ?? state.abilities;
+    const counts = /* @__PURE__ */ new Map();
+    for (const id of state.abilities) counts.set(id, (counts.get(id) ?? 0) + 1);
     for (const [index, card] of game.abilityCards.entries()) {
       const id = state.abilityChoices[index], ability = ABILITIES[id];
       card.hidden = ended || !ability;
       if (card.hidden) continue;
       const selected = !state.isSuperMode && state.selectedAbility === id;
-      const level = state.abilities.filter((item) => item === id).length;
+      const level = counts.get(id) ?? 0;
       const rarity = abilityRarity(id);
+      const identityChanged = card.dataset.ability !== id || card.dataset.locale !== getI18n().locale;
       card.dataset.ability = id;
       card.dataset.rarity = rarity;
       card.disabled = state.diceRolled || state.pendingRemoval || !state.canChooseAbility(id);
       card.classList.toggle("selected", selected);
       card.setAttribute("aria-pressed", String(selected));
-      card.querySelector(".rogue-ability-icon").innerHTML = abilityIcon(id);
-      card.querySelector("h2").textContent = abilityName(id);
-      card.querySelector("p").textContent = abilityDescription(id, state.isSuperMode);
+      if (identityChanged) {
+        card.dataset.locale = getI18n().locale;
+        card.querySelector(".rogue-ability-icon").innerHTML = abilityIcon(id);
+        card.querySelector("h2").textContent = abilityName(id);
+        card.querySelector("p").textContent = abilityDescription(id, state.isSuperMode);
+      }
       card.querySelector(".rogue-ability-status").textContent = `${rarityName(rarity)} · ${selected ? t("ability.selected") : level ? `Lv.${level} → ${level + 1}` : t("ability.free")}`;
+      if (!previews) continue;
       const changes = ability.action ? [] : previewAbility(state.levels, before, id).filter((change) => !state.isSuperMode || !["points", "pointsCap", "roundIncome"].includes(change.key));
       card.title = changes.map((change) => `${tx(change.label)}: ${statValue(change.before)} → ${statValue(change.after)}`).join("\n");
       const list = card.querySelector(".rogue-ability-changes");
@@ -6966,22 +7026,23 @@ var TankGame = (() => {
       }
     }
     const owned = game.root.querySelector(".rogue-owned");
-    owned.replaceChildren();
     owned.setAttribute("aria-label", state.abilities.length ? "Acquired abilities" : "No acquired abilities");
-    const counts = /* @__PURE__ */ new Map();
-    for (const id of state.abilities) counts.set(id, (counts.get(id) ?? 0) + 1);
+    for (const badge of owned.querySelectorAll("[data-owned-ability]")) {
+      if (!counts.has(badge.dataset.ownedAbility)) badge.remove();
+    }
     for (const [id, count] of counts) {
-      const badge = document.createElement("span");
-      badge.className = "rogue-owned-ability";
-      badge.dataset.rarity = abilityRarity(id);
-      badge.innerHTML = abilityIcon(id);
-      const label = document.createElement("span");
-      label.className = "rogue-owned-label";
-      label.textContent = `Lv.${count}`;
-      badge.append(label);
+      let badge = owned.querySelector(`[data-owned-ability="${id}"]`);
+      if (!badge) {
+        badge = document.createElement("span");
+        badge.className = "rogue-owned-ability";
+        badge.dataset.ownedAbility = id;
+        badge.dataset.rarity = abilityRarity(id);
+        badge.innerHTML = `${abilityIcon(id)}<span class="rogue-owned-label"></span>`;
+        owned.append(badge);
+      }
+      badge.querySelector(".rogue-owned-label").textContent = `Lv.${count}`;
       badge.title = `${abilityName(id)} Lv.${count}: ${abilityDescription(id, state.isSuperMode)}`;
       badge.setAttribute("aria-label", badge.title);
-      owned.append(badge);
     }
     const panel = game.el?.("recalibration");
     if (!panel) return;
@@ -7001,7 +7062,7 @@ var TankGame = (() => {
     }
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\79-rogue-charts.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\79-rogue-charts.js
   var escapeMarkup = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   function formatRoundPreparation(row) {
     const prep = row.preparation;
@@ -7010,7 +7071,7 @@ var TankGame = (() => {
     const ability = prep.ability ? `${abilityName(prep.ability)}${prep.abilityLevel ? ` (Lv.${prep.abilityLevel})` : ""}` : row.round === 1 ? t("history.start") : tx("skipped");
     const removed = prep.removedAbility ? `
 ${t("history.reduced", { name: abilityName(prep.removedAbility), before: prep.removedAbilityLevel + 1, after: prep.removedAbilityLevel ? `Lv.${prep.removedAbilityLevel}` : getI18n().locale === "en" ? "removed" : t("ability.remove") })}` : "";
-    const selections = prep.superPicks ? Object.entries(prep.superPicks).map(([id, count]) => `${abilityName(id)} +${count}`).join(", ") || tx("skipped") : ability;
+    const selections = prep.superPicks ? Object.entries(prep.superPicks).map(([id, count]) => `${abilityName(id)} ${count > 0 ? "+" : ""}${count}`).join(", ") || tx("skipped") : ability;
     return `${t("history.upgrades", { items: upgrades })}
 ${t("history.ability", { items: selections })}${removed}`;
   }
@@ -7080,7 +7141,7 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
     }
   };
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\80-mode-cards.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\80-mode-cards.js
   var MODE_CARDS = Object.freeze([
     { id: "frontline", title: "Frontline", tag: "TERRITORY WAR", accent: "#83baff", description: "Capture strongholds. Push the front. Break their base." },
     { id: "siege", title: "Siege Attack", tag: "BREAK THE LINE", accent: "#edac74", description: "Lead the assault through three fortified defense lines." },
@@ -7089,9 +7150,10 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
     { id: "roguelite", title: "Roguelite", tag: "ONE TANK. THIRTY ROUNDS.", accent: "#d4b1ff", description: "Survive 30 rounds. Choose your powers. Balance the risk." }
   ].map(Object.freeze));
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\81-rogue-game.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\81-rogue-game.js
   var displayPoints = (value) => value === Infinity ? "∞" : String(value);
   var HEALTH_DISPLAY_MARKUP = '<div class="rogue-health-label"><span>HP</span><strong class="rogue-health-value"></strong></div><progress max="125" value="125" aria-label="Player health"></progress>';
+  var LIVES_DISPLAY_MARKUP = '<strong class="rogue-lives-count"></strong><small class="rogue-lives-rule"></small>';
   function updateRogueHealthDisplay(display, hp, maxHP) {
     const current = Math.max(0, Math.min(hp, maxHP));
     const bar = display.querySelector("progress");
@@ -7128,7 +7190,7 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
       <div id="rogue-damage-glow" aria-hidden="true"></div>
       <header class="rogue-hud">
         <div><span class="rogue-eyebrow">SOLO SURVIVAL</span><strong id="rogue-round"></strong></div>
-        <div id="rogue-hp" class="rogue-health">${HEALTH_DISPLAY_MARKUP}</div><div id="rogue-time"></div><div id="rogue-points"></div><div id="rogue-ammo"></div>
+        <div id="rogue-hp" class="rogue-health">${HEALTH_DISPLAY_MARKUP}</div><div id="rogue-lives" class="rogue-lives">${LIVES_DISPLAY_MARKUP}</div><div id="rogue-time"></div><div id="rogue-points"></div><div id="rogue-ammo"></div>
       </header>
       <footer class="rogue-footer"><span id="rogue-weapon"></span><span>WASD / Arrows: Move · Mouse: Aim · Left click: Fire</span></footer>
       <div id="rogue-round-banner" role="status" aria-live="polite" hidden></div>
@@ -7144,6 +7206,7 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
             <section class="rogue-stats-panel" aria-labelledby="rogue-stats-title">
               <h2 id="rogue-stats-title" data-i18n="rogue.stats">Stats</h2>
               <div id="rogue-panel-hp" class="rogue-health">${HEALTH_DISPLAY_MARKUP}</div>
+              <div id="rogue-panel-lives" class="rogue-lives">${LIVES_DISPLAY_MARKUP}</div>
               <dl id="rogue-stats" class="rogue-stats"></dl>
               <p class="rogue-stat-note" id="rogue-economy-note"></p>
               <h3 data-i18n="rogue.owned">Acquired abilities</h3><div class="rogue-owned" aria-label="No acquired abilities"></div>
@@ -7204,6 +7267,7 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
         this.runStatValues[key] = value;
       }
       this.healthDisplays = [this.el("hp"), this.el("panel-hp")];
+      this.lifeDisplays = [this.el("lives"), this.el("panel-lives")];
       window.addEventListener("resize", () => this.fitPanel(), eventOptions);
       this.statValues = {};
       for (const [key, label] of Object.entries({
@@ -7232,7 +7296,12 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
         card.className = "rogue-ability";
         card.innerHTML = '<span class="rogue-ability-icon"></span><h2></h2><span class="rogue-ability-status"></span><p></p><small class="rogue-preview-label" data-i18n="ability.preview">Current → After selection</small><ul class="rogue-ability-changes"></ul>';
         card.addEventListener("click", () => {
-          if (!this.roundTransition && !this.diceReveal && this.state.chooseAbility(card.dataset.ability, this.world.player)) this.renderPanel();
+          if (!this.roundTransition && !this.diceReveal && this.state.chooseAbility(card.dataset.ability, this.world.player)) this.refreshPreparation();
+        });
+        card.addEventListener("contextmenu", (event) => {
+          if (!this.isSuperMode) return;
+          event.preventDefault();
+          if (!this.roundTransition && !this.diceReveal && !this.state.pendingRemoval && this.state.removeAbility(card.dataset.ability, this.world.player)) this.refreshPreparation();
         });
         this.el("abilities").append(card);
         this.abilityCards.push(card);
@@ -7243,7 +7312,7 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
         button.dataset.upgrade = key;
         button.innerHTML = `<span><strong>${upgrade.name}</strong><small>${upgrade.description}</small></span><span class="rogue-price"></span>`;
         button.addEventListener("click", () => {
-          if (!this.roundTransition && !this.diceReveal && this.state.buy(key, this.world.player)) this.renderPanel();
+          if (!this.roundTransition && !this.diceReveal && this.state.buy(key, this.world.player)) this.refreshPreparation();
         });
         this.el("upgrades").append(button);
       }
@@ -7273,7 +7342,7 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
       });
       this.el("extract").addEventListener("click", () => {
         if (this.roundTransition || this.diceReveal || !this.state.extract(this.world.player.hp)) return;
-        this.reward = this.rewardSession.settle({ won: true, runPoints: this.state.points });
+        this.reward = this.rewardSession.settle({ won: true, runPoints: this.state.points, revivesUsed: this.state.revivesUsed });
         this.bgm?.pause();
         this.input.reset();
         this.world.clearRound();
@@ -7336,6 +7405,7 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
     dispose() {
       if (this.disposed) return;
       this.disposed = true;
+      clearTimeout(this.previewTimer);
       cancelAnimationFrame(this.animationFrameId);
       this.events.abort();
       this.unsubscribeLanguage?.();
@@ -7347,6 +7417,7 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
       document.body.classList.remove("rogue-mode");
     }
     resetRun() {
+      clearTimeout(this.previewTimer);
       this.resources.bulletPool.reset();
       this.resources.explosionPool.reset();
       this.state = new RogueState(this.isSuperMode);
@@ -7356,6 +7427,7 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
       this.history = new RogueRunHistory();
       this.historyView.reset(this.history);
       this.world = new RogueWorld(this.canvas, this.resources);
+      this.world.player.onLethalDamage = () => this.state.revive(this.world.player);
       this.accumulator = 0;
       this.roundTransition = null;
       this.diceReveal = null;
@@ -7371,7 +7443,19 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
       this.fitPanel();
       this.canvas.focus();
     }
-    renderPanel({ focus = true } = {}) {
+    refreshPreparation() {
+      if (!this.isSuperMode) {
+        this.renderPanel();
+        return;
+      }
+      this.renderPanel({ focus: false, previews: false });
+      clearTimeout(this.previewTimer);
+      this.previewTimer = setTimeout(() => {
+        if (!this.disposed && this.state.phase === "shop" && !this.state.diceRolled) this.renderAbilities(false);
+      }, 80);
+    }
+    renderPanel({ focus = true, previews = true } = {}) {
+      if (previews) clearTimeout(this.previewTimer);
       const { state, world } = this;
       const player = world.player;
       const ended = state.phase === "won" || state.phase === "lost";
@@ -7401,12 +7485,12 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
       if (ended) this.historyView.render();
       this.el("layout").classList.toggle("is-result", ended);
       this.el("shop").hidden = ended;
-      this.renderAbilities(ended);
+      this.renderAbilities(ended, { previews });
       for (const button of this.el("upgrades").querySelectorAll("button")) {
         const key = button.dataset.upgrade;
         button.querySelector("strong").textContent = t(`upgrade.${key}.name`, {}, UPGRADES[key].name);
         button.querySelector("small").textContent = t(`upgrade.${key}.description`, { amount: ARMOR_PER_UPGRADE }, UPGRADES[key].description);
-        button.disabled = ended || state.diceRolled || state.points < state.cost(key) || key === "heal" && player.hp >= player.maxHP;
+        button.disabled = ended || state.diceRolled || state.points < state.cost(key) || state.levels[key] >= (UPGRADES[key].maxLevel ?? Infinity) || key === "heal" && player.hp >= player.maxHP;
         button.querySelector(".rogue-price").textContent = t("upgrade.price", { cost: state.cost(key), level: state.levels[key] });
       }
       const nextLabel = ended ? t("menu.select") : t("rogue.startRound", { round: state.round });
@@ -7508,7 +7592,7 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
     beginRoundTransition() {
       if (this.state.phase === "won" || this.state.phase === "lost") {
         this.bgm?.pause();
-        this.reward = this.rewardSession.settle({ won: this.state.phase === "won", runPoints: this.state.points });
+        this.reward = this.rewardSession.settle({ won: this.state.phase === "won", runPoints: this.state.points, revivesUsed: this.state.revivesUsed });
       }
       const round = this.state.phase === "shop" ? this.state.round - 1 : this.state.round;
       this.history.record(round, this.state.phase === "lost" ? "lost" : "cleared", this.state, this.world.player);
@@ -7548,8 +7632,8 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
       this.panelContent.style.height = `${layout.height}px`;
       this.panelContent.style.transform = `scale(${layout.scale})`;
     }
-    renderAbilities(ended) {
-      renderRogueAbilityChoices(this, ended);
+    renderAbilities(ended, options) {
+      renderRogueAbilityChoices(this, ended, options);
     }
     damageText() {
       const p = this.world.player;
@@ -7567,6 +7651,10 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
       this.el("ammo").classList.toggle("warning", p.ammo > 0 && p.ammo <= ammo.fullCost * 10);
       this.el("round").textContent = t("rogue.roundLabel", { round: this.roundTransition?.round ?? this.state.round, rounds: ROUND_COUNT });
       for (const display of this.healthDisplays) updateRogueHealthDisplay(display, p.hp, p.maxHP);
+      for (const display of this.lifeDisplays ?? []) {
+        display.querySelector(".rogue-lives-count").textContent = t("rogue.lives", { lives: this.state.lives, total: STARTING_LIVES, percent: this.isSuperMode ? 0 : this.state.victoryMultiplier * 100 });
+        display.querySelector(".rogue-lives-rule").textContent = t("rogue.reviveRule");
+      }
       this.el("time").textContent = `${this.state.remaining.toFixed(1)}s`;
       this.el("points").textContent = t("rogue.pointsKills", { points: displayPoints(this.state.points), kills: this.state.kills });
       this.el("weapon").textContent = `${tx(p.weapon.title)} · ${tx("Damage")} ${this.damageText()} · ${t("combat.reload", { seconds: (p.reloadTime / p.attackSpeedMultiplier).toFixed(2) })}`;
@@ -7630,7 +7718,7 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
     }
   };
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\82-progression-ui.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\82-progression-ui.js
   function installProgressionUI(startSuper) {
     const store = getProgression();
     const status = document.getElementById("progression-status");
@@ -7669,7 +7757,7 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
     return refresh;
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\83-language-ui.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\83-language-ui.js
   function installLanguageUI() {
     const language = getI18n();
     const button = document.createElement("button");
@@ -7730,7 +7818,7 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
     refresh();
   }
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\90-game.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\90-game.js
   var isMobileDevice = detectMobileDevice({
     userAgent: navigator.userAgent,
     platform: navigator.platform,
@@ -8820,7 +8908,7 @@ ${preparation.get(point.round)}`)}</title></circle>`).join("") + "</g>";
     }
   });
 
-  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\.publish\blog\src\js\95-fps.js
+  // game-source:C:\Users\KimTaeYoung\Desktop\MyProject\TankGame\TankGame 2025-10-20 V14.5\src\js\95-fps.js
   var frameCount = 0;
   var lastTime = performance.now();
   var fpsDisplay = document.getElementById("fps");

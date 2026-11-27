@@ -1,4 +1,4 @@
-import { RogueState, UPGRADES, ROUND_COUNT, ROUND_SECONDS, KILL_POINTS, getRoundConfig } from './42-rogue-state.js';
+import { RogueState, UPGRADES, ROUND_COUNT, ROUND_SECONDS, KILL_POINTS, STARTING_LIVES, getRoundConfig } from './42-rogue-state.js';
 import { RogueWorld } from './50-rogue-world.js';
 import { ROGUE_ENEMY_RULES, getRoguePlayerWeapon } from './40-rogue-balance.js';
 import { getAmmoPerPoint, EXPLOSIVE_AMMO_COST, supplyRoundAmmo, planAmmoVolley } from './20-rogue-ammo.js';
@@ -23,6 +23,7 @@ import { createRewardSession } from './23-progression.js';
 
 const displayPoints = value => value === Infinity ? '∞' : String(value);
 const HEALTH_DISPLAY_MARKUP = '<div class="rogue-health-label"><span>HP</span><strong class="rogue-health-value"></strong></div><progress max="125" value="125" aria-label="Player health"></progress>';
+const LIVES_DISPLAY_MARKUP = '<strong class="rogue-lives-count"></strong><small class="rogue-lives-rule"></small>';
 
 export function updateRogueHealthDisplay(display, hp, maxHP) {
   const current = Math.max(0, Math.min(hp, maxHP));
@@ -63,7 +64,7 @@ export class RogueGame {
       <div id="rogue-damage-glow" aria-hidden="true"></div>
       <header class="rogue-hud">
         <div><span class="rogue-eyebrow">SOLO SURVIVAL</span><strong id="rogue-round"></strong></div>
-        <div id="rogue-hp" class="rogue-health">${HEALTH_DISPLAY_MARKUP}</div><div id="rogue-time"></div><div id="rogue-points"></div><div id="rogue-ammo"></div>
+        <div id="rogue-hp" class="rogue-health">${HEALTH_DISPLAY_MARKUP}</div><div id="rogue-lives" class="rogue-lives">${LIVES_DISPLAY_MARKUP}</div><div id="rogue-time"></div><div id="rogue-points"></div><div id="rogue-ammo"></div>
       </header>
       <footer class="rogue-footer"><span id="rogue-weapon"></span><span>WASD / Arrows: Move · Mouse: Aim · Left click: Fire</span></footer>
       <div id="rogue-round-banner" role="status" aria-live="polite" hidden></div>
@@ -79,6 +80,7 @@ export class RogueGame {
             <section class="rogue-stats-panel" aria-labelledby="rogue-stats-title">
               <h2 id="rogue-stats-title" data-i18n="rogue.stats">Stats</h2>
               <div id="rogue-panel-hp" class="rogue-health">${HEALTH_DISPLAY_MARKUP}</div>
+              <div id="rogue-panel-lives" class="rogue-lives">${LIVES_DISPLAY_MARKUP}</div>
               <dl id="rogue-stats" class="rogue-stats"></dl>
               <p class="rogue-stat-note" id="rogue-economy-note"></p>
               <h3 data-i18n="rogue.owned">Acquired abilities</h3><div class="rogue-owned" aria-label="No acquired abilities"></div>
@@ -139,6 +141,7 @@ export class RogueGame {
       this.runStatValues[key] = value;
     }
     this.healthDisplays = [this.el('hp'), this.el('panel-hp')];
+    this.lifeDisplays = [this.el('lives'), this.el('panel-lives')];
     window.addEventListener('resize', () => this.fitPanel(), eventOptions);
     this.statValues = {};
     for (const [key, label] of Object.entries({
@@ -162,7 +165,12 @@ export class RogueGame {
       card.className = 'rogue-ability';
       card.innerHTML = '<span class="rogue-ability-icon"></span><h2></h2><span class="rogue-ability-status"></span><p></p><small class="rogue-preview-label" data-i18n="ability.preview">Current → After selection</small><ul class="rogue-ability-changes"></ul>';
       card.addEventListener('click', () => {
-        if (!this.roundTransition && !this.diceReveal && this.state.chooseAbility(card.dataset.ability, this.world.player)) this.renderPanel();
+        if (!this.roundTransition && !this.diceReveal && this.state.chooseAbility(card.dataset.ability, this.world.player)) this.refreshPreparation();
+      });
+      card.addEventListener('contextmenu', event => {
+        if (!this.isSuperMode) return;
+        event.preventDefault();
+        if (!this.roundTransition && !this.diceReveal && !this.state.pendingRemoval && this.state.removeAbility(card.dataset.ability, this.world.player)) this.refreshPreparation();
       });
       this.el('abilities').append(card);
       this.abilityCards.push(card);
@@ -173,7 +181,7 @@ export class RogueGame {
       button.dataset.upgrade = key;
       button.innerHTML = `<span><strong>${upgrade.name}</strong><small>${upgrade.description}</small></span><span class="rogue-price"></span>`;
       button.addEventListener('click', () => {
-        if (!this.roundTransition && !this.diceReveal && this.state.buy(key, this.world.player)) this.renderPanel();
+        if (!this.roundTransition && !this.diceReveal && this.state.buy(key, this.world.player)) this.refreshPreparation();
       });
       this.el('upgrades').append(button);
     }
@@ -198,7 +206,7 @@ export class RogueGame {
     });
     this.el('extract').addEventListener('click', () => {
       if (this.roundTransition || this.diceReveal || !this.state.extract(this.world.player.hp)) return;
-      this.reward = this.rewardSession.settle({ won: true, runPoints: this.state.points });
+      this.reward = this.rewardSession.settle({ won: true, runPoints: this.state.points, revivesUsed: this.state.revivesUsed });
       this.bgm?.pause(); this.input.reset(); this.world.clearRound(); this.renderPanel();
     });
     this.el('menu').addEventListener('click', returnToModeSelection);
@@ -242,6 +250,7 @@ export class RogueGame {
   dispose() {
     if (this.disposed) return;
     this.disposed = true;
+    clearTimeout(this.previewTimer);
     cancelAnimationFrame(this.animationFrameId);
     this.events.abort();
     this.unsubscribeLanguage?.();
@@ -253,6 +262,7 @@ export class RogueGame {
     document.body.classList.remove('rogue-mode');
   }
   resetRun() {
+    clearTimeout(this.previewTimer);
     this.resources.bulletPool.reset();
     this.resources.explosionPool.reset();
     this.state = new RogueState(this.isSuperMode);
@@ -262,6 +272,7 @@ export class RogueGame {
     this.history = new RogueRunHistory();
     this.historyView.reset(this.history);
     this.world = new RogueWorld(this.canvas, this.resources);
+    this.world.player.onLethalDamage = () => this.state.revive(this.world.player);
     this.accumulator = 0;
     this.roundTransition = null;
     this.diceReveal = null;
@@ -277,7 +288,17 @@ export class RogueGame {
     this.fitPanel();
     this.canvas.focus();
   }
-  renderPanel({ focus = true } = {}) {
+  refreshPreparation() {
+    if (!this.isSuperMode) { this.renderPanel(); return; }
+    // Commit state and visible numbers on every click; coalesce expensive previews.
+    this.renderPanel({ focus: false, previews: false });
+    clearTimeout(this.previewTimer);
+    this.previewTimer = setTimeout(() => {
+      if (!this.disposed && this.state.phase === 'shop' && !this.state.diceRolled) this.renderAbilities(false);
+    }, 80);
+  }
+  renderPanel({ focus = true, previews = true } = {}) {
+    if (previews) clearTimeout(this.previewTimer);
     const { state, world } = this;
     const player = world.player;
     const ended = state.phase === 'won' || state.phase === 'lost';
@@ -309,12 +330,12 @@ export class RogueGame {
     if (ended) this.historyView.render();
     this.el('layout').classList.toggle('is-result', ended);
     this.el('shop').hidden = ended;
-    this.renderAbilities(ended);
+    this.renderAbilities(ended, { previews });
     for (const button of this.el('upgrades').querySelectorAll('button')) {
       const key = button.dataset.upgrade;
       button.querySelector('strong').textContent = t(`upgrade.${key}.name`, {}, UPGRADES[key].name);
       button.querySelector('small').textContent = t(`upgrade.${key}.description`, { amount: ARMOR_PER_UPGRADE }, UPGRADES[key].description);
-      button.disabled = ended || state.diceRolled || state.points < state.cost(key) || (key === 'heal' && player.hp >= player.maxHP);
+      button.disabled = ended || state.diceRolled || state.points < state.cost(key) || state.levels[key] >= (UPGRADES[key].maxLevel ?? Infinity) || (key === 'heal' && player.hp >= player.maxHP);
       button.querySelector('.rogue-price').textContent = t('upgrade.price', { cost: state.cost(key), level: state.levels[key] });
     }
     const nextLabel = ended ? t('menu.select') : t('rogue.startRound', { round: state.round });
@@ -416,7 +437,7 @@ export class RogueGame {
   beginRoundTransition() {
     if (this.state.phase === 'won' || this.state.phase === 'lost') {
       this.bgm?.pause();
-      this.reward = this.rewardSession.settle({ won: this.state.phase === 'won', runPoints: this.state.points });
+      this.reward = this.rewardSession.settle({ won: this.state.phase === 'won', runPoints: this.state.points, revivesUsed: this.state.revivesUsed });
     }
     const round = this.state.phase === 'shop' ? this.state.round - 1 : this.state.round;
     this.history.record(round, this.state.phase === 'lost' ? 'lost' : 'cleared', this.state, this.world.player);
@@ -456,7 +477,7 @@ export class RogueGame {
     this.panelContent.style.height = `${layout.height}px`;
     this.panelContent.style.transform = `scale(${layout.scale})`;
   }
-  renderAbilities(ended) { renderRogueAbilityChoices(this, ended); }
+  renderAbilities(ended, options) { renderRogueAbilityChoices(this, ended, options); }
   damageText() {
     const p = this.world.player;
     const weapon = getRoguePlayerWeapon(p);
@@ -473,6 +494,10 @@ export class RogueGame {
     this.el('ammo').classList.toggle('warning', p.ammo > 0 && p.ammo <= ammo.fullCost * 10);
     this.el('round').textContent = t('rogue.roundLabel', { round: this.roundTransition?.round ?? this.state.round, rounds: ROUND_COUNT });
     for (const display of this.healthDisplays) updateRogueHealthDisplay(display, p.hp, p.maxHP);
+    for (const display of this.lifeDisplays ?? []) {
+      display.querySelector('.rogue-lives-count').textContent = t('rogue.lives', { lives: this.state.lives, total: STARTING_LIVES, percent: this.isSuperMode ? 0 : this.state.victoryMultiplier * 100 });
+      display.querySelector('.rogue-lives-rule').textContent = t('rogue.reviveRule');
+    }
     this.el('time').textContent = `${this.state.remaining.toFixed(1)}s`;
     this.el('points').textContent = t('rogue.pointsKills', { points: displayPoints(this.state.points), kills: this.state.kills });
     this.el('weapon').textContent = `${tx(p.weapon.title)} · ${tx('Damage')} ${this.damageText()} · ${t('combat.reload', { seconds: (p.reloadTime / p.attackSpeedMultiplier).toFixed(2) })}`;

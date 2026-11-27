@@ -1,26 +1,33 @@
 import { ABILITIES, abilityRarity, abilityIcon, previewAbility } from './41-rogue-abilities.js';
 
-import { t, tx } from './24-i18n.js';
+import { t, tx, getI18n } from './24-i18n.js';
 import { abilityName, abilityDescription, rarityName, statValue } from './75-localized-game-text.js';
 
-export function renderRogueAbilityChoices(game, ended) {
+export function renderRogueAbilityChoices(game, ended, { previews = true } = {}) {
   const { state } = game;
-  const before = state.abilitiesBeforeChoice ?? state.abilities;
+  const before = state.isSuperMode ? state.abilities : state.abilitiesBeforeChoice ?? state.abilities;
+  const counts = new Map();
+  for (const id of state.abilities) counts.set(id, (counts.get(id) ?? 0) + 1);
   for (const [index, card] of game.abilityCards.entries()) {
     const id = state.abilityChoices[index], ability = ABILITIES[id];
     card.hidden = ended || !ability;
     if (card.hidden) continue;
     const selected = !state.isSuperMode && state.selectedAbility === id;
-    const level = state.abilities.filter(item => item === id).length;
+    const level = counts.get(id) ?? 0;
     const rarity = abilityRarity(id);
+    const identityChanged = card.dataset.ability !== id || card.dataset.locale !== getI18n().locale;
     card.dataset.ability = id; card.dataset.rarity = rarity;
     card.disabled = state.diceRolled || state.pendingRemoval || !state.canChooseAbility(id);
     card.classList.toggle('selected', selected);
     card.setAttribute('aria-pressed', String(selected));
-    card.querySelector('.rogue-ability-icon').innerHTML = abilityIcon(id);
-    card.querySelector('h2').textContent = abilityName(id);
-    card.querySelector('p').textContent = abilityDescription(id, state.isSuperMode);
+    if (identityChanged) {
+      card.dataset.locale = getI18n().locale;
+      card.querySelector('.rogue-ability-icon').innerHTML = abilityIcon(id);
+      card.querySelector('h2').textContent = abilityName(id);
+      card.querySelector('p').textContent = abilityDescription(id, state.isSuperMode);
+    }
     card.querySelector('.rogue-ability-status').textContent = `${rarityName(rarity)} · ${selected ? t('ability.selected') : level ? `Lv.${level} → ${level + 1}` : t('ability.free')}`;
+    if (!previews) continue;
     const changes = ability.action ? [] : previewAbility(state.levels, before, id).filter(change => !state.isSuperMode || !['points', 'pointsCap', 'roundIncome'].includes(change.key));
     card.title = changes.map(change => `${tx(change.label)}: ${statValue(change.before)} → ${statValue(change.after)}`).join('\n');
     const list = card.querySelector('.rogue-ability-changes');
@@ -37,16 +44,20 @@ export function renderRogueAbilityChoices(game, ended) {
     }
   }
   const owned = game.root.querySelector('.rogue-owned');
-  owned.replaceChildren();
   owned.setAttribute('aria-label', state.abilities.length ? 'Acquired abilities' : 'No acquired abilities');
-  const counts = new Map();
-  for (const id of state.abilities) counts.set(id, (counts.get(id) ?? 0) + 1);
+  for (const badge of owned.querySelectorAll('[data-owned-ability]')) {
+    if (!counts.has(badge.dataset.ownedAbility)) badge.remove();
+  }
   for (const [id, count] of counts) {
-    const badge = document.createElement('span'); badge.className = 'rogue-owned-ability'; badge.dataset.rarity = abilityRarity(id);
-    badge.innerHTML = abilityIcon(id);
-    const label = document.createElement('span'); label.className = 'rogue-owned-label'; label.textContent = `Lv.${count}`;
-    badge.append(label); badge.title = `${abilityName(id)} Lv.${count}: ${abilityDescription(id, state.isSuperMode)}`;
-    badge.setAttribute('aria-label', badge.title); owned.append(badge);
+    let badge = owned.querySelector(`[data-owned-ability="${id}"]`);
+    if (!badge) {
+      badge = document.createElement('span'); badge.className = 'rogue-owned-ability'; badge.dataset.ownedAbility = id; badge.dataset.rarity = abilityRarity(id);
+      badge.innerHTML = `${abilityIcon(id)}<span class="rogue-owned-label"></span>`;
+      owned.append(badge);
+    }
+    badge.querySelector('.rogue-owned-label').textContent = `Lv.${count}`;
+    badge.title = `${abilityName(id)} Lv.${count}: ${abilityDescription(id, state.isSuperMode)}`;
+    badge.setAttribute('aria-label', badge.title);
   }
   const panel = game.el?.('recalibration');
   if (!panel) return;

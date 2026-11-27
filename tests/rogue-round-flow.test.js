@@ -274,7 +274,7 @@ test('resetting a run starts unmodified first-round combat with six enemies and 
 
 test('losing the unmodified first round renders an empty acquired-ability list without reading nonexistent offer cards', () => {
   const state = new RogueState(); state.tick(1, 0);
-  const owned = { replaceChildren() {}, setAttribute(name, value) { this[name] = value; } };
+  const owned = { querySelectorAll() { return []; }, setAttribute(name, value) { this[name] = value; } };
   const game = {
     state, root: { querySelector: () => owned },
     abilityCards: Array.from({ length: 3 }, () => ({ querySelector() { assert.fail('no offer exists in round one'); } })),
